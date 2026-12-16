@@ -55,6 +55,11 @@ function needs(permission,details,check){
 }
 function decision(site,k){return blocked.has(k)?'block':choices.get(site)?.[k]||'ask'}
 function setup(session,windowFor){
+ function visiblePage(w){
+  if(!w||w.isDestroyed())return false
+  const host=windowFor(w)||BrowserWindow.fromWebContents(w)
+  return !!host&&(host.webContents===w||windowFor(w)===host)&&host.isVisible()&&!host.isMinimized()
+ }
  try{
   const stored=JSON.parse(fs.readFileSync(file(),'utf8'))
   for(const kind of stored.blocked||[])update({site:null,kind,mode:'block'})
@@ -63,11 +68,13 @@ function setup(session,windowFor){
   }
  }catch(e){if(e.code!=='ENOENT')console.warn('Tail: site preferences could not be loaded')}
  session.setPermissionCheckHandler((w,p,requesting,d)=>{
+  if(p==='fullscreen')return visiblePage(w)
   const site=identify(w,d,requesting)
   const types=needs(p,d,true)
   return !!site&&types.length>0&&types.every(k=>decision(site,k)==='allow')
  })
  async function ask(w,p,d){
+  if(p==='fullscreen')return visiblePage(w)
   const site=identify(w,d)
   const types=needs(p,d,false)
   if(!site||!types.length||types.some(k=>decision(site,k)==='block'))return false

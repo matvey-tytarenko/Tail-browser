@@ -1,0 +1,135 @@
+:root{color-scheme:dark;scroll-behavior:smooth;--line:#ffffff1a;--muted:#c0bbcf}
+*{box-sizing:border-box}
+body{margin:0;--accent:#edb3ff;--glow:#923cba40;--second:#ff95b4;background:radial-gradient(ellipse 66% 580px at 78% 300px,var(--glow),transparent),#0e0c18;color:#faf7ff;font:16px/1.6 "Segoe UI",Arial,sans-serif}
+body[data-mode=game]{--accent:#68fce1;--glow:#166d8944;--second:#88baff}
+.icons{display:none}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+.wrap{width:min(1240px,90%);margin:auto}
+nav,footer,.brand,.links,.actions,.repo,.primary,.switch,button{display:flex;align-items:center}
+nav,footer{height:88px;justify-content:space-between}
+nav{border-bottom:1px solid var(--line)}
+.brand{gap:9px;font-weight:750;font-size:28px;letter-spacing:-1px}
+.links{gap:36px;color:var(--muted);font-size:15px}
+.repo{gap:8px;padding:8px 18px;font-size:15px;border:1px solid #ffffff36;border-radius:22px}
+.repo svg{width:16px;height:16px}
+.hero{display:grid;grid-template-columns:45fr 55fr;align-items:center;gap:4%;padding:clamp(72px,8vw,130px) 0}
+.eyebrow{color:var(--accent);font:600 12px/1.5 Consolas,monospace;letter-spacing:1.5px}
+i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.eyebrow i{box-shadow:0 0 15px var(--accent);margin-right:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(46px,5.25vw,77px);line-height:1.05;letter-spacing:-.055em;margin:24px 0}
+em{font-style:normal;background:linear-gradient(105deg,var(--accent),var(--second));background-clip:text;color:transparent}
+p,small,footer{color:var(--muted)}
+.copy p{max-width:455px;font-size:clamp(16px,1.3vw,19px)}
+.actions{gap:22px;flex-wrap:wrap;margin:32px 0 12px}
+.primary{gap:12px;padding:15px 25px;color:#170e20;background:var(--accent);border-radius:14px;font-weight:700;font-size:18px;box-shadow:0 8px 36px var(--glow)}
+.primary svg{width:21px;height:21px}
+.primary:hover{color:#100918;filter:brightness(1.09)}
+.zip{font-weight:600;font-size:15px}
+small a,details a{text-decoration:underline;text-underline-offset:3px}
+.showcase{position:relative;min-width:0}
+.frame{padding:7px;background:linear-gradient(125deg,#ffffff33,#ffffff07);border:1px solid #ffffff26;border-radius:22px;box-shadow:0 24px 72px #0005,0 0 100px var(--glow)}
+.frame img{width:100%;height:auto;display:block;border-radius:15px}
+.switch{width:max-content;margin:22px auto 0;background:#171421;border-radius:30px;border:1px solid var(--line);padding:4px}
+button{color:#cac3d6;background:transparent;gap:9px;font:600 14px "Segoe UI",sans-serif;cursor:pointer;border:none;padding:10px 20px;border-radius:25px}
+button[aria-pressed=true]{color:white;background:#ffffff16}
+button i{background:#eeb5fa}
+button+button i{background:#68fce1}
+.block{padding:64px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(30px,3vw,44px);line-height:1.15;letter-spacing:-.04em;margin-bottom:32px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+article{background:linear-gradient(140deg,#ffffff08,#ffffff03);border:1px solid var(--line);padding:30px;border-radius:20px}
+article svg{width:34px;height:34px;stroke:var(--accent);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h3{margin:15px 0 8px;font-size:21px}
+.source{display:grid;grid-template-columns:1.4fr 1fr;gap:12%;align-items:center;margin-bottom:64px;background:linear-gradient(130deg,var(--glow),#ffffff04);padding:5%;border-radius:25px;border:1px solid var(--line)}
+.source h2{margin:12px 0}
+.sourceLinks a{display:block;color:var(--accent);font-weight:600;padding:12px 0}
+.sourceLinks a+a,details,footer{border-top:1px solid var(--line)}
+.sourceLinks a:hover{text-decoration:underline}
+details{padding:20px 0}
+summary{font-size:18px;cursor:pointer;font-weight:600}
+details p{margin-top:12px;max-width:850px}
+footer{font-size:14px}
+@media(max-width:980px){
+.hero{grid-template-columns:1fr;text-align:center;gap:44px;padding:56px 0}
+.showcase{width:min(100%,720px);margin:auto}
+.copy p{margin:auto;max-width:540px}
+.actions{justify-content:center}
+h1{font-size:clamp(40px,8vw,68px)}
+.cards{grid-template-columns:1fr}
+.source{grid-template-columns:1fr;gap:20px;padding:28px}
+.links{gap:20px}
+}
+@media(max-width:640px){
+nav{height:72px}
+.links a:not(:last-child){display:none}
+.links{font-size:13px}
+.repo{padding:7px 10px;font-size:13px}
+.brand{font-size:23px}
+.brand img{width:32px;height:32px}
+.actions{flex-direction:column;gap:16px}
+.eyebrow{font-size:11px}
+.frame{padding:3px;border-radius:13px}
+.frame img{border-radius:10px}
+.block{padding:40px 0}
+footer{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+
+/* Motion is optional. The page and the download link work without it. */
+.screen{position:relative;overflow:hidden;border-radius:inherit}
+.intro,.sky,.progress{display:none;pointer-events:none}
+.previous{position:absolute;inset:0;pointer-events:none}
+.showcase{isolation:isolate}
+@property --accent{syntax:"<color>";inherits:true;initial-value:#edb3ff}
+@property --second{syntax:"<color>";inherits:true;initial-value:#ff95b4}
+@property --glow{syntax:"<color>";inherits:true;initial-value:#923cba40}
+
+@media(prefers-reduced-motion:no-preference){
+ body{transition:--accent .55s,--glow .55s,--second .55s;overflow-x:clip}
+ nav,.copy>*,.showcase{animation:rise .75s cubic-bezier(.17,.8,.2,1) backwards}
+ .copy h1{animation-delay:.08s}
+ .copy p{animation-delay:.16s}
+ .copy .actions{animation-delay:.2s}
+ .copy small{display:inline-block;animation-delay:.24s}
+ .frame{transition:transform .28s ease-out}
+ .intro{display:grid;place-content:center;justify-items:center;gap:14px;position:absolute;inset:0;background:radial-gradient(ellipse at center,#44284f,#131123 76%);animation:unveil .48s 1.02s ease-in-out forwards}
+ .intro svg{width:clamp(54px,7vw,100px);animation:fox 1.1s cubic-bezier(.2,.8,.3,1) both;overflow:visible}
+ .mask{stroke:var(--accent);stroke-width:1.6;stroke-linejoin:round;stroke-dasharray:1;fill:var(--accent);animation:trace .67s ease-out both}
+ .fur{fill:white;animation:detail .24s .44s both}
+ .eyes{fill:#151325;animation:detail .24s .48s both}
+ .loader{height:3px;border-radius:5px;width:clamp(92px,12vw,180px);overflow:hidden;background:#ffffff20}
+ .loader:before{content:"";display:block;width:100%;height:100%;transform-origin:left;background:linear-gradient(90deg,var(--accent),var(--second),white);animation:load .96s cubic-bezier(.4,.1,.2,1) both}
+ .sky{display:block;position:absolute;z-index:-1;inset:-15% -9% -2%}
+ .sky span{position:absolute;width:10px;height:6px;border-radius:85% 12%;background:var(--accent);animation:petal 6s linear infinite}
+ .sky span:nth-child(3n){width:5px;height:5px}
+ [data-mode=game] .sky span{border-radius:1px;width:3px;height:12px;box-shadow:0 0 8px var(--accent);animation-name:pixel}
+ .sky.paused span{animation-play-state:paused}
+ button,.primary,article,.repo,.sourceLinks a,.brand img,article svg{transition:transform .25s,background-color .3s,border-color .3s,box-shadow .3s}
+ .primary:hover,.repo:hover,button:hover{transform:translateY(-3px)}
+ .primary:active,button:active{transform:scale(.97)}
+ .brand:hover img{transform:rotate(-12deg) scale(1.12)}
+ .sourceLinks a:hover{transform:translateX(5px)}
+ article:hover{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 14px 36px var(--glow)}
+ article:hover svg{transform:rotate(-8deg) scale(1.13)}
+ details[open] p{animation:rise .35s ease-out}
+ @supports (animation-timeline:view()){
+  .progress{display:block;position:fixed;top:0;left:0;right:0;height:3px;z-index:5;transform-origin:left;background:linear-gradient(90deg,var(--accent),var(--second));animation:load linear both;animation-timeline:scroll(root)}
+  .block h2,article,.source,details{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+  .block h2:target,article:focus-within,.source:focus-within,details:focus-within{animation:none}
+ }
+}
+@keyframes rise{from{opacity:0;transform:translateY(17px)}}
+@keyframes fox{from{transform:scale(.78) rotate(-8deg)}60%{transform:scale(1.08)}to{transform:scale(1)}}
+@keyframes trace{0%{stroke-dashoffset:1;fill-opacity:0}60%{fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+@keyframes detail{from{opacity:0}to{opacity:1}}
+@keyframes load{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes unveil{to{opacity:0;transform:scale(1.12);visibility:hidden}}
+@keyframes petal{0%{opacity:0;transform:translate(18px,-42px) rotate(0)}35%{opacity:.82}70%{opacity:.5}100%{opacity:0;transform:translate(-36px,52px) rotate(260deg)}}
+@keyframes pixel{0%{opacity:0;transform:translateY(45px)}50%{opacity:.8}100%{opacity:0;transform:translateY(-62px)}}
+@keyframes reveal{
+ 0%{opacity:.12;translate:0 32px}
+ 16%,86%{opacity:1;translate:0 0}
+ 100%{opacity:.15;translate:0 -22px}
+}

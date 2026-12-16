@@ -2,6 +2,7 @@ const {app,BrowserWindow,WebContentsView,ipcMain,Menu,session,clipboard}=require
 const path=require('path')
 const records=require('./records')
 const permissions=require('./permissions')
+const updates=require('./updates')
 app.setName('Tail')
 let win,active,overlay=false,serial=0
 const tabs=[]
@@ -32,7 +33,15 @@ function sleepBackground(minAge){
 }
 setInterval(()=>{if(sleepMinutes)sleepBackground(sleepMinutes*60000)},30000).unref()
 
-let pending=false
+let pending=false,fullscreenTab=null
+function leaveVideo(t=fullscreenTab){
+ if(!t||fullscreenTab!==t)return
+ fullscreenTab=null
+ if(!win||win.isDestroyed())return
+ if(t.w&&!t.w.isDestroyed())t.w.executeJavaScript('if(document.fullscreenElement)document.exitFullscreen()').catch(()=>{})
+ win.setFullScreen(false)
+ layout()
+}
 function scheduleSync(){
  if(pending)return
  pending=true
@@ -41,7 +50,8 @@ function scheduleSync(){
 function layout(){
  if(!active?.view||overlay||win.isDestroyed())return
  const [width,height]=win.getContentSize()
- active.view.setBounds({x:0,y:88,width,height:Math.max(1,height-88)})
+ const y=fullscreenTab===active?0:88
+ active.view.setBounds({x:0,y,width,height:Math.max(1,height-y)})
 }
 function sync(){
  if(!win||win.isDestroyed()||!active)return
@@ -54,6 +64,7 @@ function sync(){
 }
 function select(t){
  if(!t)return
+ if(fullscreenTab!==t)leaveVideo()
  if(active&&active!==t&&tabs.includes(active)){
   active.lastUsed=Date.now()
   active.view?.setVisible(false)
@@ -70,6 +81,7 @@ function select(t){
  else win.webContents.focus()
 }
 function add(url,fromWindows=false){
+ leaveVideo()
  const t={id:++serial}
  tabs.push(t)
  if(url&&(safe(url)||fromWindows)){
@@ -83,6 +95,7 @@ function add(url,fromWindows=false){
 }
 function close(t){
  if(!t)return
+ leaveVideo(t)
  const i=tabs.indexOf(t)
  tabs.splice(i,1)
  if(t.view){win.contentView.removeChildView(t.view);t.w.close({waitForBeforeUnload:false})}
@@ -97,8 +110,16 @@ function go(url,history,fromWindows=false){
   t.view=new WebContentsView({webPreferences:{partition:'persist:tail',preload:path.join(__dirname,'activity.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   win.contentView.addChildView(t.view)
   const w=t.w=t.view.webContents
+  w.on('enter-html-full-screen',()=>{
+   if(t!==active||overlay||!win)return
+   fullscreenTab=t
+   win.setFullScreen(true)
+   layout()
+  })
+  for(const event of ['leave-html-full-screen','did-navigate','render-process-gone'])w.on(event,()=>leaveVideo(t))
   w.ipc.on('edited',()=>{t.edited=true})
   w.on('before-input-event',(_,input)=>{
+   if(input.type==='keyDown'&&input.key==='Escape'&&fullscreenTab===t)leaveVideo(t)
    if(input.type==='keyDown'&&(!input.control||['v','x'].includes(input.key.toLowerCase())))t.edited=true
   })
   w.on('media-started-playing',()=>{t.media=true})
@@ -129,6 +150,7 @@ function showSection(section){
  win.webContents.send('menu',section)
 }
 function command(action,value){
+ if(['address','panel','menu','history','downloads'].includes(action))leaveVideo()
  const w=active?.w
  const t=tabs.find(t=>t.id===value)
  switch(action){
@@ -191,9 +213,11 @@ function browse(url,fromWindows=false){
  win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
  win.setMenuBarVisibility(false)
  win.on('resize',layout)
+ win.on('enter-full-screen',layout)
+ win.on('leave-full-screen',()=>{leaveVideo();layout()})
  win.on('closed',()=>{
   const old=tabs.splice(0)
-  active=null;overlay=false;win=null
+  active=null;overlay=false;fullscreenTab=null;win=null
   for(const t of old)t.w?.close()
  })
  win.webContents.once('dom-ready',()=>add(url,fromWindows))
@@ -204,6 +228,11 @@ function trusted(e){
  return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame
 }
 ipcMain.on('action',(e,...args)=>{if(trusted(e))command(...args)})
+ipcMain.handle('updates',(e,action)=>{
+ if(!trusted(e))return
+ if(action==='open')return updates.show()
+ if(action==='check')return updates.check()
+})
 const defaults=require('./default-browser')
 ipcMain.handle('default-browser',(e,action)=>{
  if(!trusted(e))return 'error'

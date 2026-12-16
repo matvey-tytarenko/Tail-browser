@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tail — скачать браузер для Windows</title>
+<meta name="description" content="Tail — открытый браузер на Chromium для Windows x64. Выбирай оформление, усыпляй вкладки и открывай сайты в отдельных окнах.">
+<meta name="theme-color" content="#0e0c18">
+<link rel="icon" href="fox.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body><div class="progress" aria-hidden="true"></div>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3V11H1zm10.5-1.5L23 1v10H11.5zM1 12.5h9v8.3l-9-1.3zm10.5 0H23V23l-11.5-2z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+</svg>
+<header><nav class="wrap">
+<a href="#" class="brand"><img src="fox.png" width="42" height="42" alt="">Tail</a>
+<div class="links"><a href="#themes">Темы</a><a href="#features">Возможности</a><a href="#source">Open Source</a></div>
+<a class="repo" href="https://github.com/matvey-tytarenko/Tail-browser">GitHub <svg><use href="#arrow"/></svg></a>
+</nav></header>
+<main>
+<section class="hero wrap" id="download">
+<div class="copy">
+<div class="eyebrow"><i></i> TAIL <span id="releaseVersion"></span>　 /　 WINDOWS X64</div>
+<h1>Твой браузер.<br><em>Твой стиль.</em></h1>
+<p>Tail — браузер на Chromium с открытым кодом. Настрой каждый цвет, усыпи лишние вкладки и запускай любимые сайты с рабочего стола.</p>
+<div class="actions">
+<a class="primary" href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe" download="Tail-Setup-x64.exe"><svg><use href="#windows"/></svg> Скачать Tail</a>
+<a class="zip" href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip" download="Tail-Windows-x64.zip">ZIP без установки ↓</a>
+</div>
+<small>Windows 10 / 11 · 64 бит · <a href="#install">Как установить?</a></small>
+</div>
+<div class="showcase" id="themes">
+<div class="sky" aria-hidden="true"></div><div class="frame"><div class="screen"><img src="anime.png" alt="Tail с темой Аниме. Сакура и луна над горами" id="shot" width="1320" height="850" fetchpriority="high">
+<div class="intro" aria-hidden="true">
+<svg viewBox="0 0 64 64">
+<path class="mask" pathLength="1" d="M32 56 10 37 7 8 24 19H40L57 8 54 37Z"/>
+<path class="fur" d="M10 31 26 37 32 48 38 37 54 31 50 42 32 57 14 42Z"/>
+<path class="eyes" d="M17 26 27 30 26 33 20 32ZM47 26 37 30 38 33 44 32ZM27 46H37L32 51Z"/>
+</svg>
+<div class="loader"></div>
+</div></div></div>
+<div class="switch" role="group" aria-label="Тема на скриншоте">
+<button data-theme="anime" aria-pressed="true"><i></i>Аниме</button>
+<button data-theme="game" aria-pressed="false"><i></i>Геймер</button>
+</div>
+</div>
+</section>
+<section class="wrap block" id="features">
+<h2>Что умеет Tail</h2>
+<div class="cards">
+<article><svg viewBox="0 0 32 32"><path d="M4 9h6m6 0h12M4 23h12m6 0h6"/><circle cx="13" cy="9" r="3"/><circle cx="19" cy="23" r="3"/></svg><h3>Оформление</h3><p>Меняй обои, шрифт, аватар и кнопки окна. У каждой темы свои настройки.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M14 4A12 12 0 1 0 28 19 11 11 0 0 1 14 4ZM23 4v8m-4-4h8"/></svg><h3>Сон вкладок</h3><p>Освобождай память вручную или по таймеру. При возврате вкладка загрузится заново.</p></article>
+<article><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="21" rx="4"/><path d="M3 12h26M8 9h1m3 0h1m-2 14 8-7m-6 0h6v6"/></svg><h3>Сайты как приложения</h3><p>Выбери «Установить как приложение» в меню ☰. Сайт получит свой ярлык и отдельное окно.</p></article>
+</div></section>
+<section class="wrap source" id="source">
+<div><div class="eyebrow">OPEN SOURCE　 /　 MIT</div><h2>Код открыт</h2>
+<p>Изучи устройство Tail, предложи улучшение или собери свою версию. Код браузера и сайта доступен по лицензии MIT.</p></div>
+<div class="sourceLinks">
+<a href="https://github.com/matvey-tytarenko/Tail-browser/tree/main">Исходники браузера ↗</a>
+<a href="https://github.com/matvey-tytarenko/Tail-browser/tree/website">Исходники сайта ↗</a>
+<a href="https://github.com/matvey-tytarenko/Tail-browser/issues">Сообщить об ошибке ↗</a>
+</div></section>
+<section class="wrap block" id="install">
+<h2>Установка и обновления</h2>
+<details open><summary>Как запустить Tail?</summary><p>Скачай Tail-Setup-x64.exe и открой установщик. У него нет цифровой подписи издателя, поэтому Windows может показать предупреждение. Проверь контрольную сумму в <a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest">релизе на GitHub</a>. Для версии ZIP распакуй весь архив и запусти Start-Tail.bat. Node.js отдельно устанавливать не нужно. Если потерял файл запуска, <a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Start-Tail.bat" download="Start-Tail.bat">скачай батник</a> и положи его рядом с main.js в распакованную папку Tail.</p></details>
+<details><summary>Что нового в Tail 1.1.0?</summary><p>На YouTube нажми F для полноэкранного режима и Esc для выхода. При первом запуске выбери оформление, поисковик и браузер по умолчанию. Анимации вкладок, тем и настроек отключаются в разделе «Производительность». В меню ☰ → Настройки → Разрешения сайтов можно разрешить доступ один раз, запомнить выбор для сайта или установить общий запрет.</p></details>
+<details><summary>Как обновлять браузер?</summary><p>Tail проверяет новые версии при запуске и каждые четыре часа. Нажми на уведомление, чтобы скачать обновление. Установка выполняется вручную. Также доступны <a href="https://github.com/matvey-tytarenko/Tail-browser/releases">новые версии Tail</a> на GitHub. В версии 1.1.0 браузер спрашивает разрешение перед доступом к камере, микрофону, уведомлениям и местоположению.</p></details>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#"><img src="fox.png" alt="" width="34" height="34">Tail</a><a href="https://github.com/matvey-tytarenko/Tail-browser/blob/main/LICENSE">MIT License ↗</a><a href="#download">К загрузке ↑</a></footer>
+</body></html>
+
