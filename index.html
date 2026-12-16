@@ -1,0 +1,66 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<title>Tail</title><link rel="stylesheet" href="style.css">
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="fox" viewBox="0 0 64 64"><path fill="currentColor" d="M56 3C53 17 10 5 7 36Q5 56 26 60C9 42 46 50 56 3"/><path fill="white" d="M55 22Q46 40 29 44Q14 52 30 60Q59 58 55 22"/></symbol></svg>
+<header><div class="row titlebar"><button id="profile" title="Мой значок"><img class="avatar" alt="Tail"></button><div id="tabs"></div><button data-do="new" title="Новая вкладка (Ctrl+T)">＋</button>
+<div class="drag"></div><div id="controls">
+<button data-do="minimize" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 10l7 6 7-6"/></svg></button>
+<button data-do="maximize" id="maximize" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M4 13V5h8m8 6v8h-8"/></svg></button>
+<button data-do="quit" title="Закрыть окно"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div></div>
+<div class="row"><button id="back" data-do="back" title="Назад">←</button><button id="forward" data-do="forward" title="Вперёд">→</button><button id="reload" title="Обновить">↻</button>
+<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="save" title="Добавить на главную">☆</button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-haspopup="menu">☰</button></div></header>
+<main><canvas></canvas><section>
+<h1><img class="avatar" alt="">Tail</h1>
+<form id="search"><select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select><input id="query" placeholder="Что ищем сегодня?" autocomplete="off"><button>→</button></form>
+<div id="links"></div></section>
+<time></time><button id="custom">✦　Настроить</button></main>
+<dialog><button id="done">×</button><h2>Настройки Tail</h2>
+<div id="library" hidden>
+<h2 id="libraryTitle"></h2>
+<input id="filter" type="search" placeholder="Поиск">
+<div id="records"></div>
+<button id="clearRecords">Очистить список</button>
+</div>
+
+<div id="appPanel" hidden>
+<h2>Приложения Tail</h2>
+<form id="installSite">
+<p>Открывать в отдельном окне</p>
+<input id="appName" required maxlength="48" placeholder="Название приложения">
+<small id="appUrl"></small>
+<button id="installButton">Установить и открыть</button>
+<small>На рабочем столе появится ярлык. Сайт использует ваши данные входа из Tail.</small>
+</form>
+<small id="appNote" role="status"></small>
+<p>Мои приложения</p><div id="installed"></div>
+</div>
+<details open><summary>Производительность</summary>
+<label>Сон фоновых вкладок<select id="timer"><option value="0">Вручную</option><option value="5">Через 5 мин</option><option value="15">Через 15 мин</option><option value="30">Через 30 мин</option><option value="60">Через час</option></select></label>
+<button id="sleepAll">Выгрузить фоновые вкладки</button>
+<small id="sleepCount"></small>
+<small>При возврате страница загрузится заново. Несохранённые изменения могут пропасть.</small>
+<label><input type="checkbox" id="light">Лёгкая главная без обоев и размытия</label>
+</details>
+<p>Оформление</p><button id="anime">☾　Аниме</button> <button id="game">◈　Геймер</button>
+<div id="swatches"></div>
+<div class="colors"><label>Акцент<input type="color" id="accent"></label><label>Панель<input type="color" id="panelColor"></label></div>
+<label>Кнопки окна<select id="buttons"><option value="angles">Уголки</option><option value="dots">Огоньки</option><option value="hex">Шестиугольники</option></select></label>
+<label>Скругление<input type="range" min="0" max="25" id="radius"></label>
+<label>Затемнение фона<input type="range" min="0" max="85" id="shade"></label>
+<label>Плотность плашек<input type="range" min="15" max="100" id="opacity"></label>
+<p id="identity">Значок окна и аватар</p>
+<div id="avatars"></div><input id="upload" type="file" accept="image/png,image/webp,image/jpeg"><small id="imageError"></small>
+<p>Главная страница</p>
+<label>Шрифт<select id="font"><option>Segoe UI</option><option>Consolas</option><option>Georgia</option><option>Verdana</option></select></label>
+<div class="checks"><label><input id="logo" type="checkbox">Логотип</label><label><input id="date" type="checkbox">Часы</label><label><input id="shortcuts" type="checkbox">Ссылки</label></div>
+<button id="defaults">Сбросить оформление темы</button>
+<p>Поисковая система</p><div id="choice"></div>
+<p>Свои обои</p><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><button id="reset">Сбросить обои</button>
+<p>Быстрые ссылки</p><div id="list"></div>
+<form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
+<small id="notice"></small></dialog>
+<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script>
+
+
+

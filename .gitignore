@@ -1,0 +1,9 @@
+/node_modules/
+/Tail/
+/test-profile/
+/perf-profile/
+/comparison.jsonl
+/comparison.csv
+*.log
+.env
+.env.*
