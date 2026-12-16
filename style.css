@@ -111,4 +111,4 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 #permissionSite{width:100%;text-overflow:ellipsis}
 #privacy select:disabled{opacity:.55}
 #privacy summary{color:#f2e7ff}
-.row #updateBadge{background:var(--accent);color:var(--contrast);font:600 13px "Segoe UI";padding:7px 12px;white-space:nowrap}
+.row #extensionInstall,.row #updateBadge{background:var(--accent);color:var(--contrast);font:600 13px "Segoe UI";padding:7px 12px;white-space:nowrap}

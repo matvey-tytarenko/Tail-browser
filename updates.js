@@ -31,4 +31,4 @@ async function check(){
 async function show(){
  if(last)await shell.openExternal(repo+'/releases/tag/v'+last)
 }
-module.exports={check,show,newer}
+module.exports={check,show,newer,available:()=>last}

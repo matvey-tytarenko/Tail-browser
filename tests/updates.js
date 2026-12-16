@@ -16,11 +16,11 @@ app.once('browser-window-created',(_,win)=>{
  const run=s=>win.webContents.executeJavaScript(s)
  await run('checkVersion()')
  assert(await run('badge.hidden'))
- version='1.2.0'
+ version='1.3.0'
  await run('checkVersion()')
- assert(await run('!badge.hidden&&badge.textContent.includes("1.2.0")'))
+ assert(await run('!badge.hidden&&badge.textContent.includes("1.3.0")'))
  await run('tail.updates("open")')
- assert.equal(opened,'https://github.com/matvey-tytarenko/Tail-browser/releases/tag/v1.2.0')
+ assert.equal(opened,'https://github.com/matvey-tytarenko/Tail-browser/releases/tag/v1.3.0')
  console.log('Update notification OK')
  app.exit()
  }catch(e){console.error(e);app.exit(1)}

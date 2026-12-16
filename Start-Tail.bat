@@ -12,7 +12,7 @@ start "" "%~dp0node_modules\electron\dist\electron.exe" "%~dp0."
 exit /b 0
 :missing
 echo Download Tail-Windows-x64.zip and extract the entire folder.
-echo https://github.com/matvey-tytarenko/Tail-browser/releases/tag/v1.1.0
+echo https://github.com/matvey-tytarenko/Tail-browser/releases/latest
 echo For source code, run npm ci and npm start first.
 pause
 exit /b 1

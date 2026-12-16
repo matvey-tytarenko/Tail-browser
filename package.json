@@ -1,7 +1,7 @@
 {
   "name": "tail-browser",
   "productName": "Tail",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tail Browser",
   "author": "matvey-tytarenko",
   "license": "MIT",
@@ -11,5 +11,8 @@
   },
   "devDependencies": {
     "electron": "^45.7.0"
+  },
+  "dependencies": {
+    "yauzl": "^3.4.0"
   }
 }

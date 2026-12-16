@@ -95,4 +95,4 @@ function open(a,browse){
  page.loadURL(a.url).catch(()=>{})
  return w
 }
-module.exports={open,install,read,list,remove,shortcut}
+module.exports={open,install,read,list,remove,shortcut,openIds:()=>[...windows.keys()]}

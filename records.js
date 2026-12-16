@@ -64,4 +64,4 @@ function handle(type,action,id){
  }
  return [...running.values(),...rows].map(({path,...row})=>({...row,available:!!path}))
 }
-module.exports={visit,download,handle}
+module.exports={visit,download,handle,downloading:()=>running.size>0}

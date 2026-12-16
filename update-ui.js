@@ -24,5 +24,22 @@ autoCheck.onchange=()=>{
  scheduleCheck(1000)
 }
 checkButton.onclick=checkVersion
-badge.onclick=$('openRelease').onclick=()=>tail.updates('open')
+badge.onclick=$('openRelease').onclick=async()=>{
+ badge.disabled=checkButton.disabled=$('openRelease').disabled=true
+ const title=badge.textContent
+ try{
+  const error=await tail.updates('install')
+  if(error)alert(error)
+ }finally{
+  badge.textContent=title
+  badge.disabled=checkButton.disabled=$('openRelease').disabled=false
+  $('openRelease').textContent='Обновить'
+ }
+}
+tail.progress(p=>badge.textContent=$('openRelease').textContent=p===100?'Проверка…':'Загрузка '+p+'%')
+tail.state(rows=>{
+ const url=rows.find(t=>t.active)?.url||''
+ $('extensionInstall').hidden=!/^https:\/\/chromewebstore\.google\.com\/detail\/(?:[^/]+\/)?[a-p]{32}\/?(?:[?#]|$)/.test(url)
+})
+$('extensionInstall').onclick=()=>tail.send('extension')
 scheduleCheck(6000)

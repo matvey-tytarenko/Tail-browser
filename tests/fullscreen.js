@@ -24,11 +24,21 @@ app.once('browser-window-created',(_,win)=>{
  const js=s=>w.executeJavaScript(s)
  console.log('loaded',w.getTitle(),new URL(w.getURL()).hostname)
  if(yt)console.log('player',await js('!!document.querySelector("#movie_player")'))
+ w.debugger.attach()
  const key=async keyCode=>{
+ win.focus()
  w.focus()
- w.sendInputEvent({type:'keyDown',keyCode})
- if(keyCode==='F')w.sendInputEvent({type:'char',keyCode:'f'})
- w.sendInputEvent({type:'keyUp',keyCode})
+ await delay(100)
+
+ if(keyCode==='Escape'){
+  w.sendInputEvent({type:'keyDown',keyCode})
+  w.sendInputEvent({type:'keyUp',keyCode})
+ }else{
+  const input={key:'f',code:'KeyF',windowsVirtualKeyCode:70}
+  await w.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyDown',...input})
+
+  await w.debugger.sendCommand('Input.dispatchKeyEvent',{type:'keyUp',...input})
+ }
  await delay(900)
  console.log(keyCode,await js('!!document.fullscreenElement'),win.isFullScreen(),view.getBounds())
  }

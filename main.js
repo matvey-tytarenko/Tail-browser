@@ -3,6 +3,8 @@ const path=require('path')
 const records=require('./records')
 const permissions=require('./permissions')
 const updates=require('./updates')
+const upgrade=require('./upgrade')
+const extensions=require('./extensions')
 app.setName('Tail')
 let win,active,overlay=false,serial=0
 const tabs=[]
@@ -73,7 +75,7 @@ function select(t){
  if(t.sleep){
   const history=t.sleep
   t.sleep=null
-  go(history.url,history)
+  go(history.url,history,history.url.startsWith('file:///'))
   return
  }
  layout();t.view?.setVisible(true);sync()
@@ -142,6 +144,7 @@ function go(url,history,fromWindows=false){
  }
  t.error=null
  const w=t.w
+ t.pending=url
  if(history)w.navigationHistory.restore(history).catch(()=>{if(!w.isDestroyed())w.loadURL(url).catch(()=>{})})
  else w.loadURL(url).catch(()=>{})
  select(t)
@@ -155,12 +158,18 @@ function command(action,value){
  const t=tabs.find(t=>t.id===value)
  switch(action){
  case 'history':case 'downloads':showSection(action);break
+ case 'extension':{
+  const id=extensions.listing(w?.getURL())
+  if(id)extensions.install(win,id)
+  break
+ }
  case 'menu':{
   const menu=Menu.buildFromTemplate([
    {label:'История',accelerator:'Ctrl+H',click:()=>showSection('history')},
    {label:'Загрузки',accelerator:'Ctrl+J',click:()=>showSection('downloads')},
    {type:'separator'},
    {label:'Установить как приложение',enabled:!!w&&safe(w.getURL())&&!active.error,click:()=>showSection('apps')},
+   {label:'Расширения',submenu:extensions.menu(win,add,w?.getURL())},
    {label:'Мои приложения',click:()=>showSection('installed')},
    {type:'separator'},
    {label:'Настройки',click:()=>showSection('settings')}
@@ -220,7 +229,18 @@ function browse(url,fromWindows=false){
   active=null;overlay=false;fullscreenTab=null;win=null
   for(const t of old)t.w?.close()
  })
- win.webContents.once('dom-ready',()=>add(url,fromWindows))
+ win.webContents.once('dom-ready',()=>{
+  const state=upgrade.restore()
+  if(state?.pages.length){
+   for(const sleep of state.pages)tabs.push({id:++serial,sleep})
+   select(tabs[state.index]||tabs[0])
+   for(const id of state.apps){
+    const site=sites.read(id)
+    if(site)sites.open(site,browse)
+   }
+  }
+  if(url||!tabs.length)add(url,fromWindows)
+ })
  win.loadFile(path.join(__dirname,'index.html'))
 }
 const sites=require('./site-apps')
@@ -230,6 +250,7 @@ function trusted(e){
 ipcMain.on('action',(e,...args)=>{if(trusted(e))command(...args)})
 ipcMain.handle('updates',(e,action)=>{
  if(!trusted(e))return
+ if(action==='install')return upgrade.install(updates.available(),win,tabs,()=>active)
  if(action==='open')return updates.show()
  if(action==='check')return updates.check()
 })
@@ -268,11 +289,12 @@ function launch(argv){
 }
 if(!app.requestSingleInstanceLock())app.quit()
 else{
- app.whenReady().then(()=>{
+ const ready=app.whenReady().then(async()=>{
   setupSession()
+  await extensions.init().catch(e=>console.warn(e.message))
   Menu.setApplicationMenu(null)
   launch(process.argv)
  })
- app.on('second-instance',(_,argv)=>app.whenReady().then(()=>launch(argv)))
+ app.on('second-instance',(_,argv)=>ready.then(()=>launch(argv)))
  app.on('window-all-closed',()=>app.quit())
 }
