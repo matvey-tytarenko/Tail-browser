@@ -4,13 +4,17 @@
 
 **Браузер на Chromium для Windows с двумя настроениями и быстрым запуском любимых сайтов.**
 
-[**Скачать для Windows x64**](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip) · [Все версии](https://github.com/matvey-tytarenko/Tail-browser/releases) · [Сообщить об ошибке](https://github.com/matvey-tytarenko/Tail-browser/issues)
+[**Скачать для Windows x64**](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe) · [Все версии](https://github.com/matvey-tytarenko/Tail-browser/releases) · [Сообщить об ошибке](https://github.com/matvey-tytarenko/Tail-browser/issues)
 
 ![Стартовая страница Tail в теме «Аниме» с сакурой, луной и горами](docs/anime.png)
 
 </div>
 
 ## Первый запуск
+
+Скачай [Tail-Setup-x64.exe](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe) и следуй инструкциям установщика. У файла нет цифровой подписи издателя. Сверить SHA-256 можно на [странице релиза](https://github.com/matvey-tytarenko/Tail-browser/releases/latest).
+
+### Вариант без установки
 
 1. Скачай [Tail-Windows-x64.zip](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip).
 2. Распакуй **весь архив** в папку, где хочешь оставить браузер.
@@ -63,3 +67,7 @@ npm start
 ```
 
 При первом запуске npm может скачать Electron. Архив **Source code** на GitHub содержит только исходники. Для запуска без npm выбирай **Tail-Windows-x64.zip**.
+
+## Open Source
+
+Браузер и [сайт Tail](https://github.com/matvey-tytarenko/Tail-browser/tree/website) распространяются по [лицензии MIT](LICENSE).
