@@ -112,3 +112,25 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 #privacy select:disabled{opacity:.55}
 #privacy summary{color:#f2e7ff}
 .row #extensionInstall,.row #updateBadge{background:var(--accent);color:var(--contrast);font:600 13px "Segoe UI";padding:7px 12px;white-space:nowrap}
+#tabs button,.ghost{gap:8px}
+.tabIcon,.tabIcon svg,.tabIcon img{width:16px;height:16px;flex:none;display:block;object-fit:contain}
+.tabIcon svg{color:#989ba9}
+.tabIcon.home svg{color:var(--accent)}
+#menu[aria-expanded=true]{color:var(--accent);background:#ffffff18}
+#drawer{outline:none;position:fixed;right:0;top:88px;bottom:0;z-index:20;padding:0 12px 14px;overflow:auto;scrollbar-width:thin;background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 8%,var(--panel)),var(--panel) 46%);border-left:1px solid #ffffff14;box-shadow:-12px 14px 36px #0003;color:var(--fg,white)}
+.drawerTop,#drawer button,.extensionCard>div{display:flex;align-items:center;gap:11px}
+.drawerTop{height:52px;padding-left:6px;border-bottom:1px solid #ffffff14;font-weight:650;font-size:16px}
+.drawerTop>svg{width:25px;height:25px}
+#drawer button{min-height:34px;padding:7px 9px;border-radius:10px}
+#drawer>button{width:100%;height:42px;padding:8px 11px}
+#drawer button svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+#drawer button:hover,#drawer button:focus-visible{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+#drawer small{display:block;text-transform:uppercase;letter-spacing:1.5px;font-size:10px;font-weight:650;opacity:.65;margin:17px 11px 6px}
+#drawer kbd{font:12px "Segoe UI";opacity:.7;background:#ffffff0d;padding:3px 7px;border-radius:6px}
+#drawer hr{border:0;border-top:1px solid #ffffff14;margin:11px}
+#drawer p{padding:0 11px;opacity:.75;line-height:1.55}
+.extensionCard{padding:13px 10px 8px;margin:9px 0;background:#ffffff08;border:1px solid #ffffff14;border-radius:13px}
+.extensionCard strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 4px 10px}
+.extensionCard>div{gap:3px;font-size:12px}
+.extensionCard button:last-child{margin-left:auto}
+#drawer .launchExtension{color:var(--contrast);background:var(--accent)}

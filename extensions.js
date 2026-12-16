@@ -1,4 +1,4 @@
-const {app,dialog,session,BrowserWindow}=require('electron')
+const {app,dialog,session}=require('electron')
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const {promisify}=require('node:util')
 const {pipeline}=require('node:stream/promises')
@@ -142,37 +142,40 @@ async function install(win,id){
   if(dir)fs.rmSync(dir,{recursive:true,force:true})
  }
 }
-function popup(win,id,file){
+
+function list(){
+ return ids().map(id=>{
+  const ext=api().getExtension(id)
+  let name=id
+  try{name=displayName(JSON.parse(fs.readFileSync(path.join(folder(id),'manifest.json'))),folder(id))}catch{}
+  return {id,name:ext?.name||name,enabled:!!ext,popup:!!ext?.manifest.action?.default_popup}
+ })
+}
+function popupURL(id){
+ if(!valid(id))return
+ const file=api().getExtension(id)?.manifest.action?.default_popup
+ if(!file)return
  const origin='chrome-extension://'+id+'/'
- const url=new URL(file,origin)
- if(!url.href.startsWith(origin))return
- const box=new BrowserWindow({parent:win,width:450,height:600,autoHideMenuBar:true,webPreferences:{partition:'persist:tail',sandbox:true,contextIsolation:true,nodeIntegration:false}})
- box.webContents.setWindowOpenHandler(()=>({action:'deny'}))
- box.webContents.on('will-navigate',e=>e.preventDefault())
- box.loadURL(url.href).catch(()=>box.close())
+ const url=URL.parse(file,origin)
+ if(url?.href.startsWith(origin))return url.href
 }
-function menu(win,add,url){
- const id=listing(url)
- const items=[{label:'Открыть Chrome Web Store',click:()=>add(store+'category/extensions')}]
- if(id&&!fs.existsSync(folder(id)))items.push({label:'Установить в Tail',click:()=>install(win,id)})
- for(const code of ids()){
-  const ext=api().getExtension(code)
-  const file=ext?.manifest.action?.default_popup
-  const submenu=[]
-  if(file)submenu.push({label:'Открыть',click:()=>popup(win,code,file)})
-  submenu.push({label:ext?'Отключить':'Включить',click:async()=>{
-   if(ext){fs.writeFileSync(disabled(code),'');api().removeExtension(code)}
-   else try{await load(code);fs.rmSync(disabled(code),{force:true})}catch{dialog.showErrorBox('Tail','Расширение несовместимо')}
-  }},{label:'Удалить',click:()=>{
-   if(dialog.showMessageBoxSync(win,{message:'Удалить расширение?',buttons:['Отмена','Удалить'],cancelId:0})!==1)return
-   if(api().getExtension(code))api().removeExtension(code)
-   fs.rmSync(folder(code),{recursive:true,force:true})
-   fs.rmSync(disabled(code),{force:true})
-  }})
-  let name=code
-  try{name=JSON.parse(fs.readFileSync(path.join(folder(code),'manifest.json'))).name}catch{}
-  items.push({label:ext?.name||name+' (выключено)',submenu})
+async function manage(win,op,id){
+ if(op==='list')return list()
+ if(typeof id!=='string'||!valid(id)||!ids().includes(id))return list()
+ const ext=api().getExtension(id)
+ if(op==='disable'&&ext){
+  fs.writeFileSync(disabled(id),'')
+  api().removeExtension(id)
  }
- return items
+ if(op==='enable'&&!ext){
+  await load(id)
+  fs.rmSync(disabled(id),{force:true})
+ }
+ if(op==='remove'&&dialog.showMessageBoxSync(win,{message:'Удалить расширение?',buttons:['Отмена','Удалить'],cancelId:0})===1){
+  if(ext)api().removeExtension(id)
+  fs.rmSync(folder(id),{recursive:true,force:true})
+  fs.rmSync(disabled(id),{force:true})
+ }
+ return list()
 }
-module.exports={init,menu,listing,install,fetchPackage,unpack,verify}
+module.exports={init,manage,popupURL,listing,install,fetchPackage,unpack,verify}

@@ -2,14 +2,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
 <title>Tail</title><link rel="stylesheet" href="style.css">
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="fox" viewBox="0 0 64 64"><path fill="currentColor" d="M56 3C53 17 10 5 7 36Q5 56 26 60C9 42 46 50 56 3"/><path fill="white" d="M55 22Q46 40 29 44Q14 52 30 60Q59 58 55 22"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute"><symbol id="fox" viewBox="0 0 64 64"><path fill="currentColor" d="M56 3C53 17 10 5 7 36Q5 56 26 60C9 42 46 50 56 3"/><path fill="white" d="M55 22Q46 40 29 44Q14 52 30 60Q59 58 55 22"/></symbol><symbol id="foxFace" viewBox="0 0 64 64"><path fill="currentColor" d="M4 5L24 17H40L60 5L56 37L32 59L8 37Z"/><path fill="#dddfe6" d="M8 31L26 37L32 48L38 37L56 31L51 43L32 59L13 43Z"/><path fill="#131325" d="M15 25L28 30L26 34L19 32ZM49 25L36 30L38 34L45 32ZM26 46H38L32 52Z"/></symbol></svg>
 <header><div class="row titlebar"><button id="profile" title="Мой значок"><img class="avatar" alt="Tail"></button><div id="tabs"></div><button data-do="new" title="Новая вкладка (Ctrl+T)">＋</button>
 <div class="drag"></div><div id="controls">
 <button data-do="minimize" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 10l7 6 7-6"/></svg></button>
 <button data-do="maximize" id="maximize" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M4 13V5h8m8 6v8h-8"/></svg></button>
 <button data-do="quit" title="Закрыть окно"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div></div>
 <div class="row"><button id="back" data-do="back" title="Назад">←</button><button id="forward" data-do="forward" title="Вперёд">→</button><button id="reload" title="Обновить">↻</button>
-<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="extensionInstall" hidden>Установить в Tail</button><button id="updateBadge" hidden title="Скачать обновление и перезапустить Tail"></button><button id="save" title="Добавить на главную">☆</button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-haspopup="menu">☰</button></div></header>
+<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="extensionInstall" hidden>Установить в Tail</button><button id="updateBadge" hidden title="Скачать обновление и перезапустить Tail"></button><button id="save" title="Добавить на главную">☆</button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-expanded="false" aria-controls="drawer">☰</button></div></header>
 <main><canvas></canvas><section>
 <h1><img class="avatar" alt="">Tail</h1>
 <form id="search"><select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select><input id="query" placeholder="Что ищем сегодня?" autocomplete="off"><button>→</button></form>
@@ -106,7 +106,7 @@
 <p>Быстрые ссылки</p><div id="list"></div>
 <form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
 <small id="notice"></small></dialog>
-<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="update-ui.js"></script>
+<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="update-ui.js"></script><script src="drawer.js"></script>
 
 
 

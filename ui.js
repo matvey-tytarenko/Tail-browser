@@ -56,10 +56,19 @@ function renderTabs(tabs){
    b=button('',()=>send('select',x.id),'tabs')
    const close=document.createElement('b')
    close.textContent='×';close.onclick=e=>{e.stopPropagation();send('close',x.id)}
-   b.append(document.createElement('span'),close)
+   const icon=document.createElement('i')
+   icon.className='tabIcon'
+   icon.innerHTML='<svg aria-hidden="true" viewBox="0 0 64 64"><use href="#foxFace"/></svg><img alt="" hidden>'
+   b.append(icon,document.createElement('span'),close)
    tabNodes.set(x.id,b)
   }
-  b.firstChild.textContent=b.title=(x.sleeping?'☾  ':'')+(x.error||x.title)
+  const icon=b.firstChild,img=icon.lastChild
+  img.hidden=!x.icon
+
+  icon.firstChild.style.display=x.icon?'none':''
+  if(x.icon&&img.src!==x.icon)img.src=x.icon
+  icon.classList.toggle('home',!x.url&&!x.web&&!x.sleeping)
+  b.children[1].textContent=b.title=(x.sleeping?'☾  ':'')+(x.error||x.title)
   b.classList.toggle('on',x.active)
  }
  tabNodes.get(current.id).scrollIntoView({block:'nearest',inline:'nearest'})
@@ -95,7 +104,7 @@ tail.state(tabs=>{
  $('back').disabled=!t.back;$('forward').disabled=!t.forward
  $('reload').textContent=t.loading?'×':'↻'
  $('reload').onclick=()=>send(t.loading?'stop':'reload')
- const key=JSON.stringify(tabs.map(x=>[x.id,x.active,x.title,x.error,x.sleeping]))
+ const key=JSON.stringify(tabs.map(x=>[x.id,x.active,x.title,x.error,x.sleeping,x.icon]))
  if(lastTabs===key)return
  lastTabs=key
  $('sleepCount').textContent='Спящих вкладок — '+tabs.filter(x=>x.sleeping).length

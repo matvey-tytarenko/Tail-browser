@@ -49,22 +49,71 @@ function scheduleSync(){
  pending=true
  setImmediate(()=>{pending=false;sync()})
 }
+let drawer=0,extensionView
+function detachExtension(){
+ if(!extensionView)return
+ const view=extensionView
+ extensionView=null
+ if(win&&!win.isDestroyed())win.contentView.removeChildView(view)
+ if(!view.webContents.isDestroyed())view.webContents.close({waitForBeforeUnload:false})
+}
+function hideDrawer(){
+ if(!drawer)return
+ drawer=0
+ detachExtension()
+ if(win&&!win.isDestroyed()){
+  win.webContents.send('drawer',null)
+  layout()
+ }
+}
+function toggleDrawer(){
+ if(drawer)return hideDrawer()
+ drawer=312
+ win.webContents.focus()
+ win.webContents.send('drawer',{width:drawer})
+ layout()
+}
+function openExtension(id){
+ const url=extensions.popupURL(id)
+ if(!drawer||!url)return false
+ detachExtension()
+ drawer=400
+ const view=extensionView=new WebContentsView({webPreferences:{partition:'persist:tail',sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ const w=view.webContents
+ w.setWindowOpenHandler(({url})=>{
+  if(safe(url))setImmediate(()=>{if(win&&view===extensionView)add(url)})
+  return {action:'deny'}
+ })
+ w.on('will-navigate',e=>e.preventDefault())
+ w.on('before-input-event',(_,input)=>{if(input.type==='keyDown'&&input.key==='Escape')hideDrawer()})
+ w.on('destroyed',()=>{if(view===extensionView)hideDrawer()})
+ win.contentView.addChildView(view)
+ layout()
+ w.loadURL(url).catch(()=>{if(view===extensionView){hideDrawer();require('electron').dialog.showErrorBox('Tail','Не удалось открыть расширение')}})
+ return true
+}
 function layout(){
+ if(!win||win.isDestroyed())return
+ if(extensionView){
+  const [width,height]=win.getContentSize()
+  extensionView.setBounds({x:width-drawer,y:140,width:drawer,height:Math.max(1,height-140)})
+ }
  if(!active?.view||overlay||win.isDestroyed())return
  const [width,height]=win.getContentSize()
  const y=fullscreenTab===active?0:88
- active.view.setBounds({x:0,y,width,height:Math.max(1,height-y)})
+ active.view.setBounds({x:0,y,width:width-drawer,height:Math.max(1,height-y)})
 }
 function sync(){
  if(!win||win.isDestroyed()||!active)return
- win.webContents.send('state',tabs.map(({id,w,error,sleep})=>({
-  id,title:sleep?.title||sleep?.url||w?.getTitle()||w?.getURL()||'Новая вкладка',
+ win.webContents.send('state',tabs.map(({id,w,error,sleep,icon})=>({
+  id,icon,title:sleep?.title||sleep?.url||w?.getTitle()||w?.getURL()||'Новая вкладка',
   url:sleep?.url||w?.getURL()||'',web:!!w,sleeping:!!sleep,error,
   loading:w?.isLoading(),back:w?.navigationHistory.canGoBack(),
   forward:w?.navigationHistory.canGoForward(),active:id===active.id
  })))
 }
 function select(t){
+ if(active!==t)hideDrawer()
  if(!t)return
  if(fullscreenTab!==t)leaveVideo()
  if(active&&active!==t&&tabs.includes(active)){
@@ -83,6 +132,7 @@ function select(t){
  else win.webContents.focus()
 }
 function add(url,fromWindows=false){
+ hideDrawer()
  leaveVideo()
  const t={id:++serial}
  tabs.push(t)
@@ -105,6 +155,28 @@ function close(t){
  else if(t===active)select(tabs[Math.min(i,tabs.length-1)])
  else sync()
 }
+function readIcon(t,w,urls){
+ const src=urls.find(u=>typeof u==='string'&&u.length<65536&&(safe(u)||u.startsWith('data:image/')))
+ if(!src||src===t.iconRequest||!safe(w.getURL()))return
+ t.iconRequest=src
+ // Rasterize in the site's isolated world. Only PNG pixels enter the browser UI.
+ w.executeJavaScriptInIsolatedWorld(1001,[{code:'('+rasterIcon.toString()+')('+JSON.stringify(src)+')'}]).then(icon=>{
+  if(t.w===w&&t.iconRequest===src&&icon?.startsWith('data:image/png;base64,')&&icon.length<12000){
+   t.icon=icon
+   scheduleSync()
+  }
+ }).catch(()=>{})
+}
+async function rasterIcon(src){
+ const img=new Image()
+ if(new URL(src).origin!==location.origin)img.crossOrigin='anonymous'
+ img.src=src
+ await img.decode()
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=32
+ canvas.getContext('2d').drawImage(img,0,0,32,32)
+ return canvas.toDataURL()
+}
 function go(url,history,fromWindows=false){
  if(!safe(url)&&!(fromWindows&&url.startsWith('file:///')))return
  const t=active
@@ -112,7 +184,11 @@ function go(url,history,fromWindows=false){
   t.view=new WebContentsView({webPreferences:{partition:'persist:tail',preload:path.join(__dirname,'activity.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   win.contentView.addChildView(t.view)
   const w=t.w=t.view.webContents
+  w.on('focus',()=>{if(active===t&&drawer&&!extensionView)hideDrawer()})
+  w.on('did-navigate',()=>{t.icon=null;t.iconRequest=null;scheduleSync()})
+  w.on('page-favicon-updated',(_,urls)=>readIcon(t,w,urls))
   w.on('enter-html-full-screen',()=>{
+   hideDrawer()
    if(t!==active||overlay||!win)return
    fullscreenTab=t
    win.setFullScreen(true)
@@ -150,6 +226,7 @@ function go(url,history,fromWindows=false){
  select(t)
 }
 function showSection(section){
+ hideDrawer()
  win.webContents.send('menu',section)
 }
 function command(action,value){
@@ -163,20 +240,10 @@ function command(action,value){
   if(id)extensions.install(win,id)
   break
  }
- case 'menu':{
-  const menu=Menu.buildFromTemplate([
-   {label:'История',accelerator:'Ctrl+H',click:()=>showSection('history')},
-   {label:'Загрузки',accelerator:'Ctrl+J',click:()=>showSection('downloads')},
-   {type:'separator'},
-   {label:'Установить как приложение',enabled:!!w&&safe(w.getURL())&&!active.error,click:()=>showSection('apps')},
-   {label:'Расширения',submenu:extensions.menu(win,add,w?.getURL())},
-   {label:'Мои приложения',click:()=>showSection('installed')},
-   {type:'separator'},
-   {label:'Настройки',click:()=>showSection('settings')}
-  ])
-  menu.popup({window:win,x:Math.max(0,win.getContentSize()[0]-280),y:86})
-  break
- }
+ case 'menu':toggleDrawer();break
+ case 'dismiss':hideDrawer();break
+ case 'store':hideDrawer();add('https://chromewebstore.google.com/category/extensions');break
+ case 'apps':case 'installed':case 'settings':showSection(action);break
  case 'minimize':win.minimize();break
  case 'maximize':win.isMaximized()?win.unmaximize():win.maximize();break
  case 'quit':win.close();break
@@ -194,7 +261,7 @@ function command(action,value){
  case 'forward':if(w?.navigationHistory.canGoForward())w.navigationHistory.goForward();break
  case 'reload':w?.reload();break
  case 'stop':w?.stop();break
- case 'panel':overlay=!!value;layout();active?.view?.setVisible(!overlay);if(!overlay)w?.focus();break
+ case 'panel':if(value)hideDrawer();overlay=!!value;layout();active?.view?.setVisible(!overlay);if(!overlay&&!drawer)w?.focus();break
  case 'sleep':sleepBackground(0);break
  case 'timer':if([0,5,15,30,60].includes(value))sleepMinutes=value;break
  case 'address':win.webContents.focus();win.webContents.send('address');break
@@ -225,6 +292,7 @@ function browse(url,fromWindows=false){
  win.on('enter-full-screen',layout)
  win.on('leave-full-screen',()=>{leaveVideo();layout()})
  win.on('closed',()=>{
+  hideDrawer()
   const old=tabs.splice(0)
   active=null;overlay=false;fullscreenTab=null;win=null
   for(const t of old)t.w?.close()
@@ -248,6 +316,17 @@ function trusted(e){
  return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame
 }
 ipcMain.on('action',(e,...args)=>{if(trusted(e))command(...args)})
+ipcMain.handle('extensions',async(e,op,id)=>{
+ if(!trusted(e)||!drawer)return
+ if(op==='open')return openExtension(id)
+ if(op==='back'){
+  detachExtension()
+  drawer=312
+  layout()
+  op='list'
+ }
+ return extensions.manage(win,op,id)
+})
 ipcMain.handle('updates',(e,action)=>{
  if(!trusted(e))return
  if(action==='install')return upgrade.install(updates.available(),win,tabs,()=>active)
