@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
-<body>
+<body><div class="progress" aria-hidden="true"></div>
 <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
 <symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3V11H1zm10.5-1.5L23 1v10H11.5zM1 12.5h9v8.3l-9-1.3zm10.5 0H23V23l-11.5-2z"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
@@ -33,7 +33,15 @@
 <small>Windows 10 / 11 · 64 бит · <a href="#install">Как установить?</a></small>
 </div>
 <div class="showcase" id="themes">
-<div class="frame"><img src="anime.png" alt="Tail с темой Аниме. Сакура и луна над горами" id="shot" width="1320" height="850" fetchpriority="high"></div>
+<div class="sky" aria-hidden="true"></div><div class="frame"><div class="screen"><img src="anime.png" alt="Tail с темой Аниме. Сакура и луна над горами" id="shot" width="1320" height="850" fetchpriority="high">
+<div class="intro" aria-hidden="true">
+<svg viewBox="0 0 64 64">
+<path class="mask" pathLength="1" d="M32 56 10 37 7 8 24 19H40L57 8 54 37Z"/>
+<path class="fur" d="M10 31 26 37 32 48 38 37 54 31 50 42 32 57 14 42Z"/>
+<path class="eyes" d="M17 26 27 30 26 33 20 32ZM47 26 37 30 38 33 44 32ZM27 46H37L32 51Z"/>
+</svg>
+<div class="loader"></div>
+</div></div></div>
 <div class="switch" role="group" aria-label="Тема на скриншоте">
 <button data-theme="anime" aria-pressed="true"><i></i>Аниме</button>
 <button data-theme="game" aria-pressed="false"><i></i>Геймер</button>
@@ -63,3 +71,4 @@
 </main>
 <footer class="wrap"><a class="brand" href="#"><img src="fox.png" alt="" width="34" height="34">Tail</a><a href="https://github.com/matvey-tytarenko/Tail-browser/blob/main/LICENSE">MIT License ↗</a><a href="#download">К загрузке ↑</a></footer>
 </body></html>
+
