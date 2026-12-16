@@ -24,6 +24,55 @@ function button(label,fn,parent){
  const b=document.createElement('button');b.textContent=label;b.onclick=fn;$(parent).append(b);return b
 }
 let current,lastTabs=''
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+function motionEnabled(){return !reducedMotion.matches&&db.motion!=='off'}
+function animateUI(element,frames,duration=210,delay=0){
+ if(motionEnabled())element.animate(frames,{duration,delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.25,1)'})
+}
+const tabNodes=new Map()
+function renderTabs(tabs){
+ const animate=motionEnabled()
+ const old=new Map()
+ const ids=new Set(tabs.map(t=>t.id))
+ for(const [id,b] of tabNodes){
+  if(animate)old.set(id,b.getBoundingClientRect())
+  if(ids.has(id))continue
+  tabNodes.delete(id)
+  b.remove()
+  if(animate){
+   const r=old.get(id)
+   const ghost=b.cloneNode(true)
+   ghost.className='ghost'
+   ghost.inert=true
+   Object.assign(ghost.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})
+   document.body.append(ghost)
+   const exit=ghost.animate([{opacity:.9},{opacity:0,transform:'translateY(-13px) scale(.8)'}],{duration:145,easing:'ease-out'})
+   exit.onfinish=exit.oncancel=()=>ghost.remove()
+  }
+ }
+ for(const x of tabs){
+  let b=tabNodes.get(x.id)
+  if(!b){
+   b=button('',()=>send('select',x.id),'tabs')
+   const close=document.createElement('b')
+   close.textContent='×';close.onclick=e=>{e.stopPropagation();send('close',x.id)}
+   b.append(document.createElement('span'),close)
+   tabNodes.set(x.id,b)
+  }
+  b.firstChild.textContent=b.title=(x.sleeping?'☾  ':'')+(x.error||x.title)
+  b.classList.toggle('on',x.active)
+ }
+ tabNodes.get(current.id).scrollIntoView({block:'nearest',inline:'nearest'})
+ if(!animate)return
+ for(const [id,b] of tabNodes){
+  const prev=old.get(id)
+  if(!prev)animateUI(b,[{opacity:0,transform:'translateY(8px) scale(.88)'},{opacity:1,transform:'none'}])
+  else if(old.size!==tabs.length){
+   const dx=prev.left-b.getBoundingClientRect().left
+   if(dx)animateUI(b,[{transform:'translateX('+dx+'px)'},{transform:'none'}],170)
+  }
+ }
+}
 $('timer').value=db.timer||'0'
 $('timer').onchange=()=>{
  db.timer=$('timer').value
@@ -35,6 +84,7 @@ $('light').checked=db.light==='true'
 $('light').onchange=()=>{db.light=$('light').checked;theme(db.mode)}
 tail.state(tabs=>{
  const t=tabs.find(x=>x.active)
+ const first=!current
  if(current?.id!==t.id){dialog.close();address.blur()}
  current=t
  document.querySelector('main').hidden=t.web&&!dialog.open
@@ -49,17 +99,12 @@ tail.state(tabs=>{
  if(lastTabs===key)return
  lastTabs=key
  $('sleepCount').textContent='Спящих вкладок — '+tabs.filter(x=>x.sleeping).length
- $('tabs').replaceChildren()
- for(const x of tabs){
- const b=button('',()=>send('select',x.id),'tabs')
- const label=document.createElement('span'),close=document.createElement('b')
- label.textContent=b.title=(x.sleeping?'☾  ':'')+(x.error||x.title)
- close.textContent='×';close.onclick=e=>{e.stopPropagation();send('close',x.id)}
- b.append(label,close)
- if(x.active){b.className='on';b.scrollIntoView({block:'nearest'})}
- }
+ renderTabs(tabs)
+ if(first||(!t.web&&!db.welcome&&!dialog.open))window.startWelcome?.()
 })
 function panel(save=false){
+ if(!$('guide').hidden)db.welcome='done'
+ $('guide').hidden=true
  $('library').hidden=true
  $('appPanel').hidden=true
  $('notice').textContent=''
@@ -67,6 +112,7 @@ function panel(save=false){
  $('url').value=save?current.url:''
  document.querySelector('main').hidden=false;window.scheduleArt?.()
  send('panel',true);dialog.show()
+ animateUI(dialog,[{opacity:0,transform:'translateX(26px) scale(.98)'},{opacity:1,transform:'none'}],245)
  dialog.scrollTop=save?dialog.scrollHeight:0
 }
 $('custom').onclick=()=>panel()
@@ -92,6 +138,7 @@ $('edit').onsubmit=e=>{
  links.push([$('name').value.trim(),u]);render();dialog.close()
 }
 function theme(mode){
+ const changed=db.mode&&db.mode!==mode
  db.mode=mode;document.body.className=mode
  for(const m of ['anime','game'])$(m).className=m===mode?'on':''
  const light=db.light==='true'
@@ -100,6 +147,10 @@ function theme(mode){
  document.querySelector('main').style.backgroundImage=!light&&db.wall?'url('+db.wall+')':''
  window.draw?.()
  window.refreshStyle?.()
+ if(changed){
+  animateUI(document.querySelector('main'),[{opacity:.45,transform:'scale(1.025)'},{opacity:1,transform:'none'}],360)
+  animateUI(document.querySelector('h1 .avatar'),[{transform:'rotate(-14deg) scale(.7)'},{transform:'none'}],350)
+ }
 }
 for(const m of ['anime','game'])$(m).onclick=()=>theme(m)
 theme(db.mode||'anime')

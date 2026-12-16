@@ -1,0 +1,17 @@
+{
+  "appId": "io.github.matvey-tytarenko.tail",
+  "productName": "Tail",
+  "electronVersion": "45.7.0",
+  "directories": { "buildResources": "installer", "output": "dist/release110" },
+  "files": ["main.js","activity.js","apps-ui.js","art.js","custom.js","default-browser.js","index.html","permissions.js","privacy.js","preload.js","records.js","site-apps.js","style.css","ui.js","welcome.js","LICENSE"],
+  "extraResources": [{"from":"LICENSE","to":"LICENSE-Tail.txt"}],
+  "win": {"icon":"installer/fox.ico","target":"nsis","artifactName":"Tail-Setup-x64.exe"},
+  "nsis": {
+    "oneClick":false, "perMachine":false, "allowToChangeInstallationDirectory":true,
+    "runAfterFinish":true, "deleteAppDataOnUninstall":false,
+    "include":"installer/tail.nsh",
+    "installerLanguages":["ru_RU"],
+    "installerSidebar":"installer/side.bmp",
+    "installerHeader":"installer/header.bmp"
+  }
+}

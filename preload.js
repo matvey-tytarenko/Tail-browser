@@ -1,5 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('tail',{
+ permissions:change=>ipcRenderer.invoke('permissions',change),
+ browserDefault:action=>ipcRenderer.invoke('default-browser',action),
  menu:fn=>ipcRenderer.on('menu',(_,section)=>fn(section)),
  records:(section,action,id)=>ipcRenderer.invoke('records',section,action,id),
  sites:(op,data)=>ipcRenderer.invoke('sites',op,data),

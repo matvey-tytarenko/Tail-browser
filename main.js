@@ -1,10 +1,18 @@
 const {app,BrowserWindow,WebContentsView,ipcMain,Menu,session,clipboard}=require('electron')
 const path=require('path')
 const records=require('./records')
+const permissions=require('./permissions')
 app.setName('Tail')
 let win,active,overlay=false,serial=0
 const tabs=[]
 const safe=url=>/^https?:\/\//i.test(url)
+function windowsTarget(argv){
+ const split=argv.lastIndexOf('--')
+ if(split<0||argv.length!==split+2)return
+ const target=argv[split+1]
+ if(safe(target))return URL.parse(target)?.href
+ if(/^[a-z]:[\\/].*\.html?$/i.test(target))return require('node:url').pathToFileURL(target).href
+}
 let sleepMinutes=0
 function sleepBackground(minAge){
  let changed=false
@@ -61,10 +69,17 @@ function select(t){
  if(t.w)t.w.focus()
  else win.webContents.focus()
 }
-function add(url){
+function add(url,fromWindows=false){
  const t={id:++serial}
- tabs.push(t);select(t)
- if(url)go(url)
+ tabs.push(t)
+ if(url&&(safe(url)||fromWindows)){
+  if(active&&tabs.includes(active)){
+   active.lastUsed=Date.now()
+   active.view?.setVisible(false)
+  }
+  active=t
+  go(url,undefined,fromWindows)
+ }else select(t)
 }
 function close(t){
  if(!t)return
@@ -75,8 +90,8 @@ function close(t){
  else if(t===active)select(tabs[Math.min(i,tabs.length-1)])
  else sync()
 }
-function go(url,history){
- if(!safe(url))return
+function go(url,history,fromWindows=false){
+ if(!safe(url)&&!(fromWindows&&url.startsWith('file:///')))return
  const t=active
  if(!t.w){
   t.view=new WebContentsView({webPreferences:{partition:'persist:tail',preload:path.join(__dirname,'activity.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -157,15 +172,17 @@ function command(action,value){
 }
 function setupSession(){
  const s=session.fromPartition('persist:tail')
- s.setPermissionRequestHandler((w,p,cb)=>cb(false))
- s.setPermissionCheckHandler(()=>false)
+ permissions.setup(s,w=>active?.w===w&&!overlay?win:null)
  s.on('will-download',(_,item)=>records.download(item))
 }
-function browse(url){
+function browse(url,fromWindows=false){
  if(win&&!win.isDestroyed()){
   if(win.isMinimized())win.restore()
   win.show();win.focus()
-  if(url&&safe(url))add(url)
+  if(url&&(safe(url)||fromWindows)){
+   if(tabs.length)add(url,fromWindows)
+   else win.webContents.once('dom-ready',()=>add(url,fromWindows))
+  }
   return
  }
  win=new BrowserWindow({frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
@@ -179,7 +196,7 @@ function browse(url){
   active=null;overlay=false;win=null
   for(const t of old)t.w?.close()
  })
- win.webContents.once('dom-ready',()=>add(safe(url)?url:undefined))
+ win.webContents.once('dom-ready',()=>add(url,fromWindows))
  win.loadFile(path.join(__dirname,'index.html'))
 }
 const sites=require('./site-apps')
@@ -187,7 +204,16 @@ function trusted(e){
  return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame
 }
 ipcMain.on('action',(e,...args)=>{if(trusted(e))command(...args)})
+const defaults=require('./default-browser')
+ipcMain.handle('default-browser',(e,action)=>{
+ if(!trusted(e))return 'error'
+ return action==='choose'?defaults.openSettings():defaults.status()
+})
 ipcMain.handle('records',(e,...args)=>{if(trusted(e))return records.handle(...args)})
+ipcMain.handle('permissions',(e,change)=>{
+ if(!trusted(e))return
+ return {...permissions.settings(change),current:permissions.origin(active?.w?.getURL())}
+})
 ipcMain.handle('sites',async(e,op,data={})=>{
  if(!trusted(e))return
  try{
@@ -209,7 +235,7 @@ function launch(argv){
  const arg=argv.find(v=>/^--tail-site=[a-f0-9]{24}$/.test(v))
  const a=arg&&sites.read(arg.split('=')[1])
  if(a)sites.open(a,browse)
- else browse()
+ else browse(windowsTarget(argv),true)
 }
 if(!app.requestSingleInstanceLock())app.quit()
 else{

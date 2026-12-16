@@ -16,6 +16,31 @@
 <div id="links"></div></section>
 <time></time><button id="custom">✦　Настроить</button></main>
 <dialog><button id="done">×</button><h2>Настройки Tail</h2>
+<div id="guide" hidden>
+<div class="guideTop"><img class="avatar" alt=""><span id="stepNumber"></span><button id="skip">Пропустить</button></div>
+<div id="steps">
+<div>
+<h2>Добро пожаловать в Tail</h2>
+<p>Выбери тему. Цвета, обои и значок можно изменить позже в настройках.</p>
+<div class="themes"><button id="pickAnime">☾　Аниме</button><button id="pickGame">◈　Геймер</button></div>
+<label>Поиск в адресной строке<select id="guideEngine"></select></label>
+<label>Анимации интерфейса<input type="checkbox" id="guideMotion"></label>
+</div>
+<div hidden>
+<h2>Три полезных приёма</h2>
+<p><strong>Ctrl + T</strong>　Открой новую вкладку. Звёздочка ☆ добавит любимый сайт на главную.</p>
+<p><strong>☰ → Установить как приложение</strong><br>Запускай сайт в отдельном окне с рабочего стола.</p>
+<p><strong>☰ → Настройки → Производительность</strong><br>Настрой сон вкладок и отключи эффекты для экономии ресурсов.</p>
+</div>
+<div hidden>
+<h2>Сделать Tail браузером по умолчанию?</h2>
+<p>Открывай в Tail ссылки из почты, мессенджеров и других приложений.</p>
+<p>В настройках Windows выбери Tail и нажми «Задать по умолчанию». Затем вернись сюда.</p>
+<div id="guideStatus" role="status"></div>
+</div>
+</div>
+<div class="guideActions"><button id="previous">Назад</button><button id="decline">Нет, спасибо</button><button id="nextStep">Далее →</button></div>
+</div>
 <div id="library" hidden>
 <h2 id="libraryTitle"></h2>
 <input id="filter" type="search" placeholder="Поиск">
@@ -35,7 +60,21 @@
 <small id="appNote" role="status"></small>
 <p>Мои приложения</p><div id="installed"></div>
 </div>
+<div class="defaults"><button id="chooseDefault">Браузер по умолчанию</button><button id="tour">Открыть гайд</button></div>
+<small id="defaultStatus" role="status"></small>
+<details id="privacy">
+<summary>Разрешения сайтов</summary>
+<p>Для всех сайтов</p>
+<div id="permissionRules"></div>
+<small>Общий запрет важнее исключений. Чтобы остановить текущий доступ, перезагрузи страницу.</small>
+<p>Отдельные сайты</p>
+<select id="permissionSite" aria-label="Выбрать сайт"></select>
+<div id="exceptions"></div>
+<small id="permissionHint" role="status"></small>
+<button id="forgetPermissions">Сбросить исключения</button>
+</details>
 <details open><summary>Производительность</summary>
+<label>Анимации интерфейса<input type="checkbox" id="motion"></label>
 <label>Сон фоновых вкладок<select id="timer"><option value="0">Вручную</option><option value="5">Через 5 мин</option><option value="15">Через 15 мин</option><option value="30">Через 30 мин</option><option value="60">Через час</option></select></label>
 <button id="sleepAll">Выгрузить фоновые вкладки</button>
 <small id="sleepCount"></small>
@@ -60,7 +99,7 @@
 <p>Быстрые ссылки</p><div id="list"></div>
 <form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
 <small id="notice"></small></dialog>
-<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script>
+<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script>
 
 
 
