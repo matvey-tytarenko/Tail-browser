@@ -53,3 +53,16 @@ frame.addEventListener('pointermove',event=>{
 })
 frame.onpointerleave=()=>frame.style.transform=''
 reduced.onchange=()=>{frame.style.transform='';transition?.cancel()}
+fetch('/api/latest',{signal:AbortSignal.timeout(9000)})
+ .then(response=>response.ok?response.json():null)
+ .then(release=>{
+  if(!release||!/^\d+\.\d+\.\d+$/.test(release.version))return
+  document.getElementById('releaseVersion').textContent=release.version
+  for(const link of document.querySelectorAll('a[download]')){
+   if(!release.files.includes(link.download)){
+    link.removeAttribute('download')
+    link.href='https://github.com/matvey-tytarenko/Tail-browser/releases/latest'
+    link.textContent='Посмотреть файлы релиза'
+   }
+  }
+ }).catch(()=>{})
