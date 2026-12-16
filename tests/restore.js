@@ -4,10 +4,11 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os')
 app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'tail-restore-')))
 const server=require('node:http').createServer((req,res)=>res.end('<title>Restored</title>'))
 server.listen(0,'127.0.0.1')
-app.whenReady().then(()=>{
+app.whenReady().then(async()=>{
  const url='http://127.0.0.1:'+server.address().port+'/two'
  const tabs=[{},{sleep:{title:'Test',url,index:1,entries:[{url:url.replace('two','one'),title:'One'},{url,title:'Test'}]}},{pending:url+'/three'}]
- require('../upgrade').save(tabs,tabs[1])
+ await require('../upgrade').save(tabs,tabs[1])
+ require('../main')
 })
 app.once('browser-window-created',(_,win)=>{
  win.webContents.once('did-finish-load',async()=>{
@@ -22,5 +23,4 @@ app.once('browser-window-created',(_,win)=>{
   }catch(e){console.error(e);app.exit(1)}
  })
 })
-require('../main')
 setTimeout(()=>app.exit(2),15000)

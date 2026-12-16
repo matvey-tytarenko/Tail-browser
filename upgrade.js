@@ -8,7 +8,7 @@ const records=require('./records')
 const sites=require('./site-apps')
 const file=()=>path.join(app.getPath('userData'),'update-session.bin')
 const allowed=url=>typeof url==='string'&&/^(https?:\/\/|file:\/\/\/[a-z]:\/.*\.html?(?:[?#]|$))/i.test(url)
-function save(tabs,active){
+async function save(tabs,active){
  const pages=tabs.map(t=>{
   const h=t.w?.navigationHistory
   const entries=h?.getAllEntries()||t.sleep?.entries||[]
@@ -20,12 +20,18 @@ function save(tabs,active){
   return {url,title,index:keep?index:0,entries:keep?entries.map(({url,title})=>({url,title})):[{url,title}]}
  })
  const state={pages,index:tabs.indexOf(active),apps:sites.openIds()}
- fs.writeFileSync(file()+'.tmp',safeStorage.encryptString(JSON.stringify(state)),{flush:true})
- fs.renameSync(file()+'.tmp',file())
+ const encrypted=await safeStorage.encryptStringAsync(JSON.stringify(state))
+ await fs.promises.writeFile(file()+'.tmp',encrypted,{flush:true})
+ await fs.promises.rename(file()+'.tmp',file())
 }
 const cache=()=>path.join(app.getPath('userData'),'update-cache')
 function restore(){
- try{fs.rmSync(cache(),{recursive:true,force:true})}catch{}
+ fs.promises.readdir(cache()).then(names=>Promise.all(names.filter(n=>/^Tail-update-[a-zA-Z0-9]+$/.test(n)).map(name=>fs.promises.rm(path.join(cache(),name),{recursive:true,force:true,maxRetries:5,retryDelay:800})))).catch(()=>{})
+ const failed=path.join(app.getPath('userData'),'update-failed')
+ if(fs.existsSync(failed)){
+  fs.promises.unlink(failed).catch(()=>{})
+  dialog.showMessageBox({type:'warning',message:'Не удалось установить обновление Tail',detail:'Проверьте версию в настройках. Можно повторить обновление или запустить установщик вручную. Подробности сохранены в update.log в папке профиля.'})
+ }
  if(!fs.existsSync(file()))return
  try{
   const state=JSON.parse(safeStorage.decryptString(fs.readFileSync(file())))
@@ -33,7 +39,7 @@ function restore(){
   return state
  }catch(e){console.warn('Session restore failed',e.message)}
 }
-async function download(version,dir,progress){
+async function download(version,dir,progress,verified=()=>{}){
  const repo='matvey-tytarenko/Tail-browser'
  const name='Tail-Setup-x64.exe'
  const tag='v'+version
@@ -57,41 +63,81 @@ async function download(version,dir,progress){
   }
  },fs.createWriteStream(output,{flags:'wx'}))
  if(size!==a.size||'sha256:'+hash.digest('hex')!==a.digest)throw Error('Checksum mismatch')
+ verified(a.digest.slice(7))
  return output
+}
+async function prepare(dir,version,digest,source=path.join(process.resourcesPath,'TailUpdate.exe')){
+ const helper=path.join(dir,'TailUpdate.exe')
+ await fs.promises.copyFile(source,helper,fs.constants.COPYFILE_EXCL)
+ const child=spawn(helper,[String(process.pid),version,digest],{cwd:dir,detached:true,stdio:'ignore'})
+ await once(child,'spawn')
+ child.unref()
+ const limit=Date.now()+60000
+ try{
+  while(Date.now()<limit){
+   if(child.exitCode!==null||child.signalCode)throw Error('Helper stopped')
+   if(await fs.promises.access(path.join(dir,'ready')).then(()=>true,()=>false))return child
+   await new Promise(resolve=>setTimeout(resolve,150))
+  }
+  throw Error('Helper timeout')
+ }catch(e){if(child.exitCode===null)child.kill();throw e}
 }
 let busy=false
 async function install(version,win,tabs,current){
  if(!version||busy)return
  if(process.platform!=='win32'||!app.isPackaged||!fs.existsSync(path.join(path.dirname(process.execPath),'Uninstall Tail.exe')))return 'Для автообновления установите Tail через EXE.'
  busy=true
- let dir
+ let dir,child,saved=false,handedOff=false
+ const progress=p=>{if(!win.isDestroyed())win.webContents.send('progress',p)}
  try{
   const {response}=await dialog.showMessageBox(win,{message:'Обновить Tail до '+version+'?',detail:'Tail скачает обновление и перезапустится. Вкладки и настройки сохранятся. Сохраните введённый текст и завершите звонки.',buttons:['Обновить','Отмена'],cancelId:1})
   if(response!==0)return
-  fs.mkdirSync(cache(),{recursive:true})
-  dir=fs.mkdtempSync(path.join(cache(),'Tail-update-'))
-  const exe=await download(version,dir,p=>win.webContents.send('progress',p))
+  progress('Подключение…')
+  await fs.promises.mkdir(cache(),{recursive:true})
+  dir=await fs.promises.mkdtemp(path.join(cache(),'Tail-update-'))
+  let digest
+  await download(version,dir,progress,value=>{digest=value})
   if(win.isDestroyed())return
   if(records.downloading())return 'Дождитесь завершения загрузок и повторите обновление.'
+  progress('Подготовка установки…')
+  child=await prepare(dir,version,digest)
+  if(win.isDestroyed())return
+  progress('Сохраняю вкладки…')
   for(const s of [session.defaultSession,session.fromPartition('persist:tail')]){
    s.flushStorageData()
    await s.cookies.flushStore()
   }
   if(win.isDestroyed()||records.downloading())throw Error('Session changed')
-  save(tabs,current())
-  try{
-   const child=spawn(exe,['/S','/currentuser','--updated','--force-run'],{cwd:dir,detached:true,stdio:'ignore'})
-   await once(child,'spawn')
-   child.unref()
-  }catch(e){fs.unlinkSync(file());throw e}
-  dir=null
-  app.exit(0)
+  await save(tabs,current())
+  saved=true
+  if(win.isDestroyed()||records.downloading()||child.exitCode!==null)throw Error('Update interrupted')
+  progress('Перезапуск Tail…')
+  await fs.promises.writeFile(path.join(dir,'install'),version,{flag:'wx'})
+  // A page can cancel a normal quit. Disarm the helper if Tail stays open.
+  await new Promise((resolve,reject)=>{
+   const quitting=()=>{
+    clearTimeout(timeout)
+    handedOff=true
+    resolve()
+   }
+   const timeout=setTimeout(()=>{
+    app.removeListener('quit',quitting)
+    reject(Error('Quit cancelled'))
+   },15000)
+   app.once('quit',quitting)
+   app.quit()
+  })
  }catch(e){
   console.warn('Update failed',e.message)
-  return 'Не удалось скачать, проверить или запустить обновление. Попробуйте позже.'
+  await fs.promises.appendFile(path.join(app.getPath('userData'),'update.log'),new Date().toISOString()+' preparation failed '+e.message+'\n').catch(()=>{})
+  return 'Не удалось подготовить обновление. Tail останется открытым. Повторите попытку или скачайте установщик со страницы релиза.'
  }finally{
-  busy=false
-  if(dir)fs.rmSync(dir,{recursive:true,force:true})
+  if(!handedOff){
+   if(child&&child.exitCode===null)child.kill()
+   if(saved)await fs.promises.unlink(file()).catch(()=>{})
+   if(dir)fs.promises.rm(dir,{recursive:true,force:true,maxRetries:3}).catch(()=>{})
+   busy=false
+  }
  }
 }
-module.exports={install,restore,save,download}
+module.exports={install,restore,save,download,prepare}
