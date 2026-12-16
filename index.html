@@ -1,66 +1,65 @@
-<!doctype html><html lang="ru"><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
-<title>Tail</title><link rel="stylesheet" href="style.css">
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tail — скачать браузер для Windows</title>
+<meta name="description" content="Tail — открытый браузер на Chromium для Windows x64. Выбирай оформление, усыпляй вкладки и открывай сайты в отдельных окнах.">
+<meta name="theme-color" content="#0e0c18">
+<link rel="icon" href="fox.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="fox" viewBox="0 0 64 64"><path fill="currentColor" d="M56 3C53 17 10 5 7 36Q5 56 26 60C9 42 46 50 56 3"/><path fill="white" d="M55 22Q46 40 29 44Q14 52 30 60Q59 58 55 22"/></symbol></svg>
-<header><div class="row titlebar"><button id="profile" title="Мой значок"><img class="avatar" alt="Tail"></button><div id="tabs"></div><button data-do="new" title="Новая вкладка (Ctrl+T)">＋</button>
-<div class="drag"></div><div id="controls">
-<button data-do="minimize" title="Свернуть"><svg viewBox="0 0 24 24"><path d="M5 10l7 6 7-6"/></svg></button>
-<button data-do="maximize" id="maximize" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M4 13V5h8m8 6v8h-8"/></svg></button>
-<button data-do="quit" title="Закрыть окно"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div></div>
-<div class="row"><button id="back" data-do="back" title="Назад">←</button><button id="forward" data-do="forward" title="Вперёд">→</button><button id="reload" title="Обновить">↻</button>
-<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="save" title="Добавить на главную">☆</button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-haspopup="menu">☰</button></div></header>
-<main><canvas></canvas><section>
-<h1><img class="avatar" alt="">Tail</h1>
-<form id="search"><select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select><input id="query" placeholder="Что ищем сегодня?" autocomplete="off"><button>→</button></form>
-<div id="links"></div></section>
-<time></time><button id="custom">✦　Настроить</button></main>
-<dialog><button id="done">×</button><h2>Настройки Tail</h2>
-<div id="library" hidden>
-<h2 id="libraryTitle"></h2>
-<input id="filter" type="search" placeholder="Поиск">
-<div id="records"></div>
-<button id="clearRecords">Очистить список</button>
+<svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+<symbol id="windows" viewBox="0 0 24 24"><path fill="currentColor" d="M1 4l9-1.3V11H1zm10.5-1.5L23 1v10H11.5zM1 12.5h9v8.3l-9-1.3zm10.5 0H23V23l-11.5-2z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+</svg>
+<header><nav class="wrap">
+<a href="#" class="brand"><img src="fox.png" width="42" height="42" alt="">Tail</a>
+<div class="links"><a href="#themes">Темы</a><a href="#features">Возможности</a><a href="#source">Open Source</a></div>
+<a class="repo" href="https://github.com/matvey-tytarenko/Tail-browser">GitHub <svg><use href="#arrow"/></svg></a>
+</nav></header>
+<main>
+<section class="hero wrap" id="download">
+<div class="copy">
+<div class="eyebrow"><i></i> TAIL 1.0.0　 /　 WINDOWS X64</div>
+<h1>Твой браузер.<br><em>Твой стиль.</em></h1>
+<p>Tail — браузер на Chromium с открытым кодом. Настрой каждый цвет, усыпи лишние вкладки и запускай любимые сайты с рабочего стола.</p>
+<div class="actions">
+<a class="primary" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.0.0/Tail-Setup-x64.exe" download="Tail-Setup-x64.exe"><svg><use href="#windows"/></svg> Скачать Tail</a>
+<a class="zip" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.0.0/Tail-Windows-x64.zip" download="Tail-Windows-x64.zip">ZIP без установки ↓</a>
 </div>
-
-<div id="appPanel" hidden>
-<h2>Приложения Tail</h2>
-<form id="installSite">
-<p>Открывать в отдельном окне</p>
-<input id="appName" required maxlength="48" placeholder="Название приложения">
-<small id="appUrl"></small>
-<button id="installButton">Установить и открыть</button>
-<small>На рабочем столе появится ярлык. Сайт использует ваши данные входа из Tail.</small>
-</form>
-<small id="appNote" role="status"></small>
-<p>Мои приложения</p><div id="installed"></div>
+<small>Windows 10 / 11 · 64 бит · <a href="#install">Как установить?</a></small>
 </div>
-<details open><summary>Производительность</summary>
-<label>Сон фоновых вкладок<select id="timer"><option value="0">Вручную</option><option value="5">Через 5 мин</option><option value="15">Через 15 мин</option><option value="30">Через 30 мин</option><option value="60">Через час</option></select></label>
-<button id="sleepAll">Выгрузить фоновые вкладки</button>
-<small id="sleepCount"></small>
-<small>При возврате страница загрузится заново. Несохранённые изменения могут пропасть.</small>
-<label><input type="checkbox" id="light">Лёгкая главная без обоев и размытия</label>
-</details>
-<p>Оформление</p><button id="anime">☾　Аниме</button> <button id="game">◈　Геймер</button>
-<div id="swatches"></div>
-<div class="colors"><label>Акцент<input type="color" id="accent"></label><label>Панель<input type="color" id="panelColor"></label></div>
-<label>Кнопки окна<select id="buttons"><option value="angles">Уголки</option><option value="dots">Огоньки</option><option value="hex">Шестиугольники</option></select></label>
-<label>Скругление<input type="range" min="0" max="25" id="radius"></label>
-<label>Затемнение фона<input type="range" min="0" max="85" id="shade"></label>
-<label>Плотность плашек<input type="range" min="15" max="100" id="opacity"></label>
-<p id="identity">Значок окна и аватар</p>
-<div id="avatars"></div><input id="upload" type="file" accept="image/png,image/webp,image/jpeg"><small id="imageError"></small>
-<p>Главная страница</p>
-<label>Шрифт<select id="font"><option>Segoe UI</option><option>Consolas</option><option>Georgia</option><option>Verdana</option></select></label>
-<div class="checks"><label><input id="logo" type="checkbox">Логотип</label><label><input id="date" type="checkbox">Часы</label><label><input id="shortcuts" type="checkbox">Ссылки</label></div>
-<button id="defaults">Сбросить оформление темы</button>
-<p>Поисковая система</p><div id="choice"></div>
-<p>Свои обои</p><input type="file" id="file" accept="image/png,image/jpeg,image/webp"><button id="reset">Сбросить обои</button>
-<p>Быстрые ссылки</p><div id="list"></div>
-<form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
-<small id="notice"></small></dialog>
-<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script>
-
-
-
+<div class="showcase" id="themes">
+<div class="frame"><img src="anime.png" alt="Tail с темой Аниме. Сакура и луна над горами" id="shot" width="1320" height="850" fetchpriority="high"></div>
+<div class="switch" role="group" aria-label="Тема на скриншоте">
+<button data-theme="anime" aria-pressed="true"><i></i>Аниме</button>
+<button data-theme="game" aria-pressed="false"><i></i>Геймер</button>
+</div>
+</div>
+</section>
+<section class="wrap block" id="features">
+<h2>Что умеет Tail</h2>
+<div class="cards">
+<article><svg viewBox="0 0 32 32"><path d="M4 9h6m6 0h12M4 23h12m6 0h6"/><circle cx="13" cy="9" r="3"/><circle cx="19" cy="23" r="3"/></svg><h3>Оформление</h3><p>Меняй обои, шрифт, аватар и кнопки окна. У каждой темы свои настройки.</p></article>
+<article><svg viewBox="0 0 32 32"><path d="M14 4A12 12 0 1 0 28 19 11 11 0 0 1 14 4ZM23 4v8m-4-4h8"/></svg><h3>Сон вкладок</h3><p>Освобождай память вручную или по таймеру. При возврате вкладка загрузится заново.</p></article>
+<article><svg viewBox="0 0 32 32"><rect x="3" y="6" width="26" height="21" rx="4"/><path d="M3 12h26M8 9h1m3 0h1m-2 14 8-7m-6 0h6v6"/></svg><h3>Сайты как приложения</h3><p>Выбери «Установить как приложение» в меню ☰. Сайт получит свой ярлык и отдельное окно.</p></article>
+</div></section>
+<section class="wrap source" id="source">
+<div><div class="eyebrow">OPEN SOURCE　 /　 MIT</div><h2>Код открыт</h2>
+<p>Изучи устройство Tail, предложи улучшение или собери свою версию. Код браузера и сайта доступен по лицензии MIT.</p></div>
+<div class="sourceLinks">
+<a href="https://github.com/matvey-tytarenko/Tail-browser/tree/main">Исходники браузера ↗</a>
+<a href="https://github.com/matvey-tytarenko/Tail-browser/tree/website">Исходники сайта ↗</a>
+<a href="https://github.com/matvey-tytarenko/Tail-browser/issues">Сообщить об ошибке ↗</a>
+</div></section>
+<section class="wrap block" id="install">
+<h2>Установка и обновления</h2>
+<details open><summary>Как запустить Tail?</summary><p>Скачай Tail-Setup-x64.exe и открой установщик. У него нет цифровой подписи издателя, поэтому Windows может показать предупреждение. Проверь контрольную сумму в <a href="https://github.com/matvey-tytarenko/Tail-browser/releases/tag/v1.0.0">релизе на GitHub</a>. Для версии ZIP распакуй весь архив и запусти Start-Tail.bat. Node.js отдельно устанавливать не нужно.</p></details>
+<details><summary>Как обновлять браузер?</summary><p>Обновления устанавливаются вручную. Проверяй <a href="https://github.com/matvey-tytarenko/Tail-browser/releases">новые версии Tail</a> на GitHub. В версии 1.0.0 доступ сайтов к камере, микрофону и геолокации отключён.</p></details>
+</section>
+</main>
+<footer class="wrap"><a class="brand" href="#"><img src="fox.png" alt="" width="34" height="34">Tail</a><a href="https://github.com/matvey-tytarenko/Tail-browser/blob/main/LICENSE">MIT License ↗</a><a href="#download">К загрузке ↑</a></footer>
+</body></html>
