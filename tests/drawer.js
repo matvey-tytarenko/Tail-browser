@@ -37,7 +37,7 @@ app.once('browser-window-created',(_,win)=>{
    if(process.argv.includes('--preview'))fs.writeFileSync('dist/drawer-preview.png',(await win.webContents.capturePage()).toPNG())
    assert.equal(win.contentView.children[0].getBounds().width,win.getContentSize()[0]-312)
    await click('#drawer button[title="Расширения"]')
-   await click('.launchExtension')
+   await click('.extensionCard:last-child .launchExtension')
    assert.equal(BrowserWindow.getAllWindows().length,1)
    assert.equal(win.contentView.children[1].webContents.getTitle(),'Demo popup')
    assert.equal(win.contentView.children[1].getBounds().width,400)

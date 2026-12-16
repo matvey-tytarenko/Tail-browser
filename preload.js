@@ -1,5 +1,7 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('tail',{
+ tools:(...args)=>ipcRenderer.invoke('tools',...args),
+ translating:fn=>ipcRenderer.on('translating',(_,p)=>fn(p)),
  drawer:fn=>ipcRenderer.on('drawer',(_,state)=>fn(state)),
  extensions:(op,id)=>ipcRenderer.invoke('extensions',op,id),
  progress:fn=>ipcRenderer.on('progress',(_,p)=>fn(p)),

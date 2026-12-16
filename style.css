@@ -134,3 +134,17 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 .extensionCard>div{gap:3px;font-size:12px}
 .extensionCard button:last-child{margin-left:auto}
 #drawer .launchExtension{color:var(--contrast);background:var(--accent)}
+#drawer>button{height:39px}
+#drawer small{margin:12px 11px 5px}
+.shieldCount{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 15%,transparent),#ffffff04)}
+.shieldCount strong{font-size:38px;line-height:1;color:var(--accent)}
+#drawer .shieldCount p{margin:6px 0 0;padding:0}
+.translateBox{display:grid;gap:8px;padding:12px 3px}
+.translateBox select,.translateBox textarea,.translateBox output{background:#0003;padding:11px;border:1px solid #ffffff1a;border-radius:10px;width:100%;font:inherit;color:inherit;min-width:0}
+.translateBox textarea{resize:vertical;min-height:75px}
+.translateBox output{max-height:200px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.translateBox output:empty{display:none}
+#drawer .translateBox button{justify-content:center}
+#drawer .translateBox p{margin:4px 0;font-size:12px;padding:0}
+#drawer button.launchExtension{background:var(--accent);color:var(--contrast)}
+#drawer button.launchExtension:hover{filter:brightness(1.09)}

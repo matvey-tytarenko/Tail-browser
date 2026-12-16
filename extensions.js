@@ -95,15 +95,28 @@ async function unpack({zip,key},dir){
  fs.writeFileSync(file,JSON.stringify(m))
  return m
 }
-const folder=id=>path.join(root(),id)
+const skipManifest=require('./skip/manifest.json')
+const skipId=crypto.createHash('sha256').update(Buffer.from(skipManifest.key,'base64')).digest('hex').slice(0,32).replace(/./g,x=>String.fromCharCode(97+parseInt(x,16)))
+const folder=id=>path.join(root(),id===skipId?'builtin-skip':id)
+function prepareSkip(){
+ const source=path.join(__dirname,'skip')
+ const target=folder(skipId)
+ fs.mkdirSync(target,{recursive:true})
+ for(const name of fs.readdirSync(source)){
+  const file=path.join(target,name)
+  const data=fs.readFileSync(path.join(source,name))
+  if(!fs.existsSync(file)||!data.equals(fs.readFileSync(file)))fs.writeFileSync(file,data)
+ }
+}
 const disabled=id=>folder(id)+'.off'
-const ids=()=>fs.readdirSync(root()).filter(valid)
+const ids=()=>[skipId,...fs.readdirSync(root()).filter(id=>valid(id)&&id!==skipId)]
 async function load(id){
  const ext=await api().loadExtension(folder(id),{allowFileAccess:false})
  if(ext.id!==id){api().removeExtension(ext.id);throw Error('ID mismatch')}
 }
 async function init(){
  fs.mkdirSync(root(),{recursive:true})
+ try{prepareSkip()}catch(e){console.warn('Skip Extension',e.message)}
  for(const id of ids())if(!fs.existsSync(disabled(id)))await load(id).catch(e=>console.warn(e.message))
 }
 function displayName(m,dir){
@@ -148,7 +161,7 @@ function list(){
   const ext=api().getExtension(id)
   let name=id
   try{name=displayName(JSON.parse(fs.readFileSync(path.join(folder(id),'manifest.json'))),folder(id))}catch{}
-  return {id,name:ext?.name||name,enabled:!!ext,popup:!!ext?.manifest.action?.default_popup}
+  return {id,builtin:id===skipId,name:ext?.name||name,enabled:!!ext,popup:!!ext?.manifest.action?.default_popup}
  })
 }
 function popupURL(id){
@@ -171,11 +184,11 @@ async function manage(win,op,id){
   await load(id)
   fs.rmSync(disabled(id),{force:true})
  }
- if(op==='remove'&&dialog.showMessageBoxSync(win,{message:'Удалить расширение?',buttons:['Отмена','Удалить'],cancelId:0})===1){
+ if(op==='remove'&&id!==skipId&&dialog.showMessageBoxSync(win,{message:'Удалить расширение?',buttons:['Отмена','Удалить'],cancelId:0})===1){
   if(ext)api().removeExtension(id)
   fs.rmSync(folder(id),{recursive:true,force:true})
   fs.rmSync(disabled(id),{force:true})
  }
  return list()
 }
-module.exports={init,manage,popupURL,listing,install,fetchPackage,unpack,verify}
+module.exports={skipId,init,manage,popupURL,listing,install,fetchPackage,unpack,verify}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Меню страницы</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:transparent;font:14px 'Segoe UI',sans-serif;color:var(--fg,#fff);user-select:none;overflow:hidden}
+main{margin:8px;padding:8px;border-radius:var(--radius,16px);background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#efaaff) 9%,var(--panel,#252338)),var(--panel,#252338) 54%);border:1px solid color-mix(in srgb,currentColor 16%,transparent);box-shadow:0 3px 8px #0004;max-height:calc(100vh - 16px);overflow:auto;scrollbar-width:thin}
+nav,button,small{display:flex;align-items:center}
+nav{gap:4px;padding-bottom:7px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent);margin-bottom:5px}
+button{color:inherit;background:none;border:0;border-radius:9px;gap:11px;width:100%;height:35px;font:inherit;padding:0 10px;cursor:pointer;white-space:nowrap;outline:none}
+nav button{justify-content:center;flex:1;background:color-mix(in srgb,currentColor 5%,transparent)}
+button:disabled{opacity:.32;cursor:default}
+button:enabled:hover,button:focus-visible{background:color-mix(in srgb,var(--accent) 19%,transparent)}
+button:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+button:active{transform:scale(.98)}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}
+nav svg{width:19px;height:19px}
+small{gap:7px;letter-spacing:1.4px;font-size:10px;font-weight:650;text-transform:uppercase;padding:12px 10px 6px;margin:5px 0 0;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);opacity:.75}
+kbd{font:12px 'Segoe UI';margin-left:auto;opacity:.72}
+#inspect{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:600}
+#inspect svg,small svg{color:var(--accent)}
+</style>
+<main role="menu" aria-label="Страница"><nav></nav></main></html>

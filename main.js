@@ -3,6 +3,9 @@ const path=require('path')
 const records=require('./records')
 const permissions=require('./permissions')
 const updates=require('./updates')
+const pageMenu=require('./page-menu')
+const shield=require('./shield')
+const translate=require('./translate')
 const upgrade=require('./upgrade')
 const extensions=require('./extensions')
 app.setName('Tail')
@@ -66,16 +69,22 @@ function hideDrawer(){
   layout()
  }
 }
-function toggleDrawer(){
+function toggleDrawer(selection,translator=false){
  if(drawer)return hideDrawer()
  drawer=312
  win.webContents.focus()
- win.webContents.send('drawer',{width:drawer})
+ win.webContents.send('drawer',{width:drawer,selection,translator})
  layout()
 }
 function openExtension(id){
- const url=extensions.popupURL(id)
+ let url=extensions.popupURL(id)
  if(!drawer||!url)return false
+ if(id===extensions.skipId&&active?.w){
+  const page=URL.parse(active.w.getURL())
+  if(page&&/^https?:$/.test(page.protocol)&&/(^|\.)(rezka\.ag|dreamerscast\.com)$/.test(page.hostname)){
+   url+='#'+encodeURIComponent(JSON.stringify({id:active.w.id,url:page.origin+page.pathname+(page.hash.match(/^#s:\d+-e:\d+$/)?.[0]||''),title:active.w.getTitle().slice(0,160)}))
+  }
+ }
  detachExtension()
  drawer=400
  const view=extensionView=new WebContentsView({webPreferences:{partition:'persist:tail',sandbox:true,contextIsolation:true,nodeIntegration:false}})
@@ -113,7 +122,7 @@ function sync(){
  })))
 }
 function select(t){
- if(active!==t)hideDrawer()
+ if(active!==t){pageMenu.close();hideDrawer()}
  if(!t)return
  if(fullscreenTab!==t)leaveVideo()
  if(active&&active!==t&&tabs.includes(active)){
@@ -131,7 +140,8 @@ function select(t){
  if(t.w)t.w.focus()
  else win.webContents.focus()
 }
-function add(url,fromWindows=false){
+function add(url,fromWindows=false,source=false){
+ pageMenu.close()
  hideDrawer()
  leaveVideo()
  const t={id:++serial}
@@ -142,7 +152,7 @@ function add(url,fromWindows=false){
    active.view?.setVisible(false)
   }
   active=t
-  go(url,undefined,fromWindows)
+  go(url,undefined,fromWindows,source)
  }else select(t)
 }
 function close(t){
@@ -177,7 +187,7 @@ async function rasterIcon(src){
  canvas.getContext('2d').drawImage(img,0,0,32,32)
  return canvas.toDataURL()
 }
-function go(url,history,fromWindows=false){
+function go(url,history,fromWindows=false,source=false){
  if(!safe(url)&&!(fromWindows&&url.startsWith('file:///')))return
  const t=active
  if(!t.w){
@@ -185,7 +195,7 @@ function go(url,history,fromWindows=false){
   win.contentView.addChildView(t.view)
   const w=t.w=t.view.webContents
   w.on('focus',()=>{if(active===t&&drawer&&!extensionView)hideDrawer()})
-  w.on('did-navigate',()=>{t.icon=null;t.iconRequest=null;scheduleSync()})
+  w.on('did-navigate',()=>{if(t===active&&extensionView?.webContents.getURL().startsWith('chrome-extension://'+extensions.skipId+'/'))hideDrawer();t.icon=null;t.iconRequest=null;scheduleSync()})
   w.on('page-favicon-updated',(_,urls)=>readIcon(t,w,urls))
   w.on('enter-html-full-screen',()=>{
    hideDrawer()
@@ -203,26 +213,41 @@ function go(url,history,fromWindows=false){
   w.on('media-started-playing',()=>{t.media=true})
   w.on('media-paused',()=>{t.media=false})
   w.on('did-navigate',()=>{t.edited=false;t.media=false})
-  w.on('did-finish-load',()=>{if(!t.error)records.visit(w)})
+  w.on('did-finish-load',()=>{if(!t.error){shield.cosmetic(w);records.visit(w)}})
   w.on('did-navigate-in-page',e=>{if(e.isMainFrame)records.visit(w)})
   w.setWindowOpenHandler(({url})=>{if(safe(url))setImmediate(()=>add(url));return {action:'deny'}})
   w.on('will-navigate',(e,url)=>{if(!safe(url))e.preventDefault()})
   for(const event of ['page-title-updated','did-start-loading','did-stop-loading','did-navigate','did-navigate-in-page'])w.on(event,scheduleSync)
   w.on('did-fail-load',(_,code,msg,url,main)=>{if(main&&code!==-3){t.error=msg;sync()}})
   w.on('did-start-navigation',(_,details)=>{if(details.isMainFrame)t.error=null})
+  const showMenu=pageMenu.attach(win,t,{
+   active:()=>!!win&&active===t&&t.w===w&&!overlay,
+   source:url=>add(url,false,true),
+   translate:()=>{hideDrawer();leaveVideo();toggleDrawer('',true)}
+  })
   w.on('context-menu',(_,p)=>{
    const items=[]
    if(safe(p.linkURL))items.push({label:'Открыть в новой вкладке',click:()=>add(p.linkURL)},{label:'Копировать ссылку',click:()=>clipboard.writeText(p.linkURL)})
    if(p.isEditable)items.push({role:'cut'},{role:'paste'})
+   if(p.selectionText&&!p.isEditable)items.push({label:'Перевести выделенное',click:()=>{
+    if(t!==active||!win)return
+    hideDrawer()
+    leaveVideo()
+    toggleDrawer(p.selectionText.slice(0,5000))
+   }})
    if(p.selectionText)items.push({role:'copy'})
-   if(items.length)Menu.buildFromTemplate(items).popup({window:win})
+   if(items.length){
+    pageMenu.close()
+    items.push({type:'separator'},{label:'Проверить элемент',click:()=>w.inspectElement(p.x,p.y)})
+    Menu.buildFromTemplate(items).popup({window:win})
+   }else showMenu(p)
   })
  }
  t.error=null
  const w=t.w
  t.pending=url
  if(history)w.navigationHistory.restore(history).catch(()=>{if(!w.isDestroyed())w.loadURL(url).catch(()=>{})})
- else w.loadURL(url).catch(()=>{})
+ else w.loadURL(source?'view-source:'+url:url).catch(()=>{})
  select(t)
 }
 function showSection(section){
@@ -230,6 +255,7 @@ function showSection(section){
  win.webContents.send('menu',section)
 }
 function command(action,value){
+ pageMenu.close()
  if(['address','panel','menu','history','downloads'].includes(action))leaveVideo()
  const w=active?.w
  const t=tabs.find(t=>t.id===value)
@@ -270,6 +296,7 @@ function command(action,value){
 }
 function setupSession(){
  const s=session.fromPartition('persist:tail')
+ shield.setup(s)
  permissions.setup(s,w=>active?.w===w&&!overlay?win:null)
  s.on('will-download',(_,item)=>records.download(item))
 }
@@ -316,6 +343,17 @@ function trusted(e){
  return win&&!win.isDestroyed()&&e.sender===win.webContents&&e.senderFrame===win.webContents.mainFrame
 }
 ipcMain.on('action',(e,...args)=>{if(trusted(e))command(...args)})
+ipcMain.handle('tools',async(e,op,arg,text,id)=>{
+ if(!trusted(e)||!drawer)return
+ const w=active?.w
+ if(['shield','site','global'].includes(op))return shield.settings(w,op,arg)
+ if(id!==active?.id)return
+ if(op==='stop'){translate.cancel(w||win.webContents);return}
+ if(op!=='text'&&op!=='restore'&&(!w||!safe(w.getURL())))return
+ return translate.run(w||win.webContents,op,arg,text,p=>{
+  if(win&&drawer&&active?.id===id)win.webContents.send('translating',p)
+ })
+})
 ipcMain.handle('extensions',async(e,op,id)=>{
  if(!trusted(e)||!drawer)return
  if(op==='open')return openExtension(id)

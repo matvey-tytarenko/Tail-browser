@@ -1,7 +1,7 @@
 {
   "name": "tail-browser",
   "productName": "Tail",
-  "version": "1.2.1",
+  "version": "1.2.4",
   "description": "Tail Browser",
   "author": "matvey-tytarenko",
   "license": "MIT",
@@ -13,6 +13,7 @@
     "electron": "^45.7.0"
   },
   "dependencies": {
+    "@browsermt/bergamot-translator": "^0.4.9",
     "yauzl": "^3.4.0"
   }
 }

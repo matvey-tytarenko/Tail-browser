@@ -1,0 +1,17 @@
+Tail uses the unmodified English-Russian and Russian-English translation models
+from Mozilla Firefox Translations (tiny enru 1.0a2 and ruen 1.1).
+https://github.com/mozilla/firefox-translations-models
+https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records
+See sources.json for SHA-256 and locations relative to
+https://firefox-settings-attachments.cdn.mozilla.net/
+
+Bergamot Translator 0.4.9, Mozilla Public License 2.0
+https://github.com/browsermt/bergamot-translator
+Source and distribution: https://www.npmjs.com/package/@browsermt/bergamot-translator/v/0.4.9
+The license is included in LICENSE-MPL-2.0.txt.
+
+Tail Shield includes the unmodified AdAway default blocklist, CC BY 3.0
+Kicelo, Dominik Schuermann and AdAway contributors.
+https://github.com/AdAway/adaway.github.io
+https://creativecommons.org/licenses/by/3.0/
+
