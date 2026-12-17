@@ -9,3 +9,6 @@ article{border:1px solid #ffffff1a;background:#211c30;border-radius:18px;padding
 strong{color:#ffcb72;letter-spacing:3px}
 time{display:inline-block;color:#c0bbcf;margin-left:12px}
 article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
+
+#alerts[aria-pressed=true]{border-color:#68fce1;color:#68fce1}
+#alertInfo{color:#c0bbcf;font-size:14px}

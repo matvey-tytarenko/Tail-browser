@@ -1,12 +1,12 @@
 const {app,BrowserWindow}=require('electron')
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict')
 app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'tail-site-')))
-let sent
+let sent,extra=[]
 const server=require('node:http').createServer(async(req,res)=>{
  if(req.url.startsWith('/api/')){
   res.setHeader('content-type','application/json')
   if(req.method==='POST'){let s='';for await(const chunk of req)s+=chunk;sent=JSON.parse(s)}
-  return res.end(JSON.stringify({enabled:true,reviews:[{...sent,date:new Date()}]}))
+  return res.end(JSON.stringify({enabled:true,reviews:[...extra,{id:"first",...sent,date:new Date()}]}))
  }
  const file=path.basename(req.url)||'index.html'
  if(!/^[a-z0-9.-]+$/.test(file)||!fs.existsSync('web/'+file))return res.writeHead(404).end()
@@ -35,9 +35,22 @@ app.whenReady().then(async()=>{
  await run('document.querySelector("#key").value="demo";login.requestSubmit()')
  await new Promise(r=>setTimeout(r,300))
  assert(await run('items.innerText.includes("<b>Test</b>") && !items.querySelector("b")'))
+ await run(`window.notices=[];window.Notification=class {
+  static permission='granted'
+  static async requestPermission(){return 'granted'}
+  constructor(title,options){notices.push(options.body)}
+  close(){}
+ };document.getElementById('alerts').click()`)
+ extra=[{id:'second',date:Date.now(),rating:4,text:'secret comment'}]
+ await run('load(false,true)')
+ await run('load(false,true)')
+ assert.equal(await run('notices.length'),1)
+ assert.equal(await run('notices[0].includes("secret comment")'),false)
+ assert.equal(await run('items.childElementCount'),2)
  await run('document.querySelector("#exit").click()')
+ assert(await run('!enabled && !token'))
  assert(await run('inbox.hidden && !items.childElementCount'))
- console.log('Mobile review, dismissal, submission, admin and logout OK')
+ console.log('Mobile review, dismissal, submission, admin, alerts and logout OK')
  app.exit(0)
 }).catch(e=>{console.error(e);app.exit(1)})
 setTimeout(()=>app.exit(2),20000)

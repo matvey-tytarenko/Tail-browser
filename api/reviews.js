@@ -29,20 +29,10 @@ async function database(query,id,body){
  if(body)headers['if-match']='null_etag'
  return fetch(url,{headers,method:body?'PUT':'GET',signal:AbortSignal.timeout(5000),body:JSON.stringify(body)})
 }
-async function notify(rating,text,id){
- const r=await fetch('https://api.resend.com/emails',{
-  method:'POST',signal:AbortSignal.timeout(4500),
-  headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':id},
-  body:JSON.stringify({from:env.TAIL_REVIEW_FROM||'Tail <onboarding@resend.dev>',to:[env.TAIL_REVIEW_TO],
-   subject:'Tail · Новый отзыв — '+rating+' из 5',
-   text:'Оценка: '+rating+'/5\n\n'+(text||'Без комментария')+'\n\nhttps://tail-browser.vercel.app/admin.html'})
- })
- if(!r.ok)throw Error('Notification rejected')
-}
 module.exports=async function reviews(req,res){
  res.setHeader('Cache-Control','private, no-store')
  const key=env.TAIL_ADMIN_KEY
- const enabled=!!(key?.length>=32&&env.TAIL_FIREBASE_JSON&&env.RESEND_API_KEY&&env.TAIL_REVIEW_TO)
+ const enabled=!!(key?.length>=32&&env.TAIL_FIREBASE_JSON)
  const fail=status=>res.status(status).json({ok:false})
  if(req.method==='GET'&&!req.query.list)return res.status(200).json({enabled})
  if(!enabled)return fail(503)
@@ -57,7 +47,7 @@ module.exports=async function reviews(req,res){
    const response=await database(query)
    if(!response.ok)return fail(502)
    const rows=Object.entries(await response.json()||{}).sort(([a],[b])=>b.localeCompare(a))
-   const reviews=rows.slice(0,40).map(([,r])=>({rating:r.rating,date:r.date,text:r.text}))
+   const reviews=rows.slice(0,40).map(([id,r])=>({id,rating:r.rating,date:r.date,text:r.text}))
    reviews.sort((a,b)=>b.date-a.date)
    return res.status(200).json({cursor:rows[40]?.[0]||'',reviews})
   }
@@ -68,13 +58,12 @@ module.exports=async function reviews(req,res){
   if(!Number.isInteger(rating)||rating<1||rating>5||typeof text!=='string'||text.length>1500)return fail(400)
   const ip=req.headers['x-vercel-forwarded-for']||req.socket?.remoteAddress
   if(!ip)return fail(503)
-  // Atomic create prevents duplicate mail and limits a network address to one review per 10-minute window.
+  // Atomic create limits a network address to one review per 10-minute window.
   const bucket=String(Math.floor(Date.now()/600000)).padStart(10,'0')
   const id='r'+bucket+'_'+createHmac('sha256',key).update('review:'+bucket+':'+ip).digest('hex')
   const response=await database({},id,{date:Date.now(),rating,text:text.trim()})
   if(response.status===412)return fail(429)
   if(!response.ok)return fail(502)
-  try{await notify(rating,text.trim(),id)}catch{console.error('Review saved. Check Resend delivery settings.')}
   return res.status(201).json({ok:true})
  }catch{return fail(503)}
 }
