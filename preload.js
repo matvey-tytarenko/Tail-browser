@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('tail',{
  permissions:change=>ipcRenderer.invoke('permissions',change),
  browserDefault:action=>ipcRenderer.invoke('default-browser',action),
  menu:fn=>ipcRenderer.on('menu',(_,section)=>fn(section)),
+ passwords:op=>ipcRenderer.invoke('passwords',op),
  records:(section,action,id)=>ipcRenderer.invoke('records',section,action,id),
  sites:(op,data)=>ipcRenderer.invoke('sites',op,data),
  maximized:fn=>ipcRenderer.on('maximized',(_,flag)=>fn(flag)),

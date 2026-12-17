@@ -20,6 +20,11 @@ async function siteAction(op,data){
   const row=document.createElement('div')
   const launch=document.createElement('button')
   launch.textContent=a.name;launch.title=a.url
+  if(a.icon){
+   const image=document.createElement('img')
+   image.src=a.icon;image.alt='';image.width=image.height=24
+   launch.prepend(image)
+  }
   launch.onclick=()=>siteAction('open',{id:a.id})
   const remove=document.createElement('button')
   remove.textContent='Удалить'
@@ -45,6 +50,7 @@ $('installSite').onsubmit=async e=>{
  const name=$('appName').value.trim()
  if(!name)return
  $('installButton').disabled=true
+ $('appNote').textContent='Загружаем значок сайта…'
  try{await siteAction('install',{url:$('appUrl').textContent,name,icon:appIcon(name)})}
  finally{$('installButton').disabled=false}
 }

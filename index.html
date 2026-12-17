@@ -89,6 +89,14 @@
 <button id="checkUpdates">Проверить сейчас</button>
 <button id="openRelease" hidden>Обновить</button>
 </details>
+<details id="passwordSettings">
+<summary>Пароли из Microsoft Edge</summary>
+<p>В Edge откройте «Пароли» и экспортируйте их в CSV. Выберите этот файл здесь. После проверки удалите CSV — пароли в нём видны открытым текстом.</p>
+<button id="importPasswords">Импортировать CSV из Edge</button>
+<small>Только для HTTPS. На странице входа нажмите Ctrl + Shift + L и выберите аккаунт. Активные сеансы и ключи доступа не переносятся.</small>
+<button id="clearPasswords">Удалить импортированные пароли</button>
+<small id="passwordStatus" role="status"></small>
+</details>
 <details id="privacy">
 <summary>Разрешения сайтов</summary>
 <p>Для всех сайтов</p>

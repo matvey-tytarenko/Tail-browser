@@ -38,3 +38,9 @@ $('forgetPermissions').onclick=()=>{
  if(confirm('Удалить все сохранённые решения для сайтов? Общие запреты останутся.'))renderPermissions({reset:true})
 }
 dialog.addEventListener('close',()=>{$('privacy').open=false})
+
+for(const op of ['import','clear']){
+ $(op+'Passwords').onclick=async()=>{
+  $('passwordStatus').textContent=await tail.passwords(op)
+ }
+}

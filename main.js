@@ -1,6 +1,7 @@
 const {app,BrowserWindow,WebContentsView,ipcMain,Menu,session,clipboard}=require('electron')
 const path=require('path')
 const records=require('./records')
+const passwords=require('./passwords')
 const permissions=require('./permissions')
 const updates=require('./updates')
 const pageMenu=require('./page-menu')
@@ -178,6 +179,50 @@ function readIcon(t,w,urls){
   }
  }).catch(()=>{})
 }
+async function installationIcon(favicon){
+ const candidates=[]
+ function addIcon(src,sizes,base,priority){
+  try{
+   const url=new URL(src,base)
+   if(!/^https?:$/.test(url.protocol)&&!url.href.startsWith('data:image/'))return
+   if(location.protocol==='https:'&&url.protocol==='http:')return
+   const size=sizes==='any'?512:parseInt(sizes,10)||priority
+   candidates.push({url:url.href,size})
+  }catch{}
+ }
+ for(const link of document.querySelectorAll('link[href][rel]')){
+  if(/(?:^|\s)(?:apple-touch-icon(?:-precomposed)?|icon)(?:\s|$)/i.test(link.rel)){
+   addIcon(link.href,link.sizes.value,location.href,link.rel.includes('apple')?180:32)
+  }
+ }
+ const manifest=document.querySelector('link[rel~="manifest"]')
+ if(manifest)try{
+  const res=await fetch(manifest.href,{credentials:'omit',signal:AbortSignal.timeout(850)})
+  if(res.ok&&Number(res.headers.get('content-length'))<524288){
+   const data=await res.json()
+   for(const icon of data.icons.slice(0,20)){
+    if(icon.src&&icon.purpose!=='monochrome')addIcon(icon.src,icon.sizes,res.url,128)
+   }
+  }
+ }catch{}
+ if(favicon)addIcon(favicon,'',location.href,24)
+ addIcon('/favicon.ico','',location.href,1)
+ const urls=new Set(candidates.sort((a,b)=>b.size-a.size).map(c=>c.url))
+ for(const src of [...urls].slice(0,6)){
+  try{
+   const img=new Image()
+   if(new URL(src).origin!==location.origin)img.crossOrigin='anonymous'
+   img.src=src
+   await Promise.race([img.decode(),new Promise((_,fail)=>setTimeout(fail,600))])
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=128
+   const scale=128/Math.max(img.naturalWidth,img.naturalHeight)
+   const width=img.naturalWidth*scale,height=img.naturalHeight*scale
+   canvas.getContext('2d').drawImage(img,(128-width)/2,(128-height)/2,width,height)
+   return canvas.toDataURL()
+  }catch{}
+ }
+}
 async function rasterIcon(src){
  const img=new Image()
  if(new URL(src).origin!==location.origin)img.crossOrigin='anonymous'
@@ -311,6 +356,10 @@ function command(action,value){
   if(!icon.isEmpty())win.setIcon(icon)
   break
  }
+ case 'fillLogin':
+  hideDrawer()
+  if(!overlay)passwords.choose(win,w,()=>active?.w===w&&!overlay)
+  break
  case 'foxSurprise':add('https://www.youtube.com/watch?v=dQw4w9WgXcQ');break
  case 'new':add();break
  case 'go':go(value);break
@@ -347,7 +396,7 @@ function browse(url,fromWindows=false){
  }
  win=new BrowserWindow({frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  for(const event of ['maximize','unmaximize'])win.on(event,()=>win.webContents.send('maximized',win.isMaximized()))
- const keys={foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
+ const keys={fillLogin:'Ctrl+Shift+L',foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
  win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
  win.setMenuBarVisibility(false)
  win.on('resize',layout)
@@ -411,6 +460,7 @@ ipcMain.handle('default-browser',(e,action)=>{
  if(!trusted(e))return 'error'
  return action==='choose'?defaults.openSettings():defaults.status()
 })
+ipcMain.handle('passwords',(e,op)=>{if(trusted(e))return passwords.manage(win,op)})
 ipcMain.handle('records',(e,type,action,id)=>{if(trusted(e))return records.handle(type,action,id,win)})
 ipcMain.handle('permissions',(e,change)=>{
  if(!trusted(e))return
@@ -421,7 +471,14 @@ ipcMain.handle('sites',async(e,op,data={})=>{
  try{
   if(op==='install'){
    if(!active?.w||active.w.getURL()!==data.url)throw Error('Страница изменилась. Откройте меню заново.')
-   const a=sites.install(data.url,data.name,data.icon)
+   const page=active.w
+   const code='('+installationIcon.toString()+')('+JSON.stringify(active.iconRequest||'')+')'
+   const icon=await Promise.race([
+    page.executeJavaScriptInIsolatedWorld(1001,[{code}]).catch(()=>null),
+    new Promise(resolve=>setTimeout(resolve,3000))
+   ])
+   if(active?.w!==page||page.isDestroyed()||page.getURL()!==data.url)throw Error('Страница изменилась. Откройте меню заново.')
+   const a=sites.install(data.url,data.name,icon||active.icon||data.icon)
    sites.open(a,browse)
   }
   if(op==='open'||op==='remove'){

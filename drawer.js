@@ -9,6 +9,7 @@
   translator:'M2 5h12M8 2v3m3 0q-1 8-9 12m3-9q2 5 6 7m1 6 5-12 5 12m-8-4h6',
   reload:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',
   dismiss:'M6 6l12 12M6 18L18 6',back:'M15 5l-7 7 7 7',
+  fillLogin:'M14 8a5 5 0 1 1 2 4L7 21H3v-4l9-9zM18 7h.01',
   history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l4 2',
   downloads:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   apps:'M13 4H4v16h16v-9M19 2v8m-4-4h8',
@@ -55,6 +56,7 @@
   row('shield','Блокировка рекламы','›',shield)
   row('translator','Переводчик','›',()=>translator())
   row('extensions','Расширения','›',()=>extensions())
+  row('fillLogin','Заполнить пароль','Ctrl+Shift+L')
   row('installed','Мои приложения')
   row('apps','Установить как приложение').disabled=!/^https?:/.test(current?.url)||!!current.error
   element('hr',drawer)

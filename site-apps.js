@@ -14,7 +14,13 @@ function read(id){
 }
 function list(){
  if(!fs.existsSync(folder()))return []
- return fs.readdirSync(folder()).filter(n=>n.endsWith('.json')).map(n=>read(n.slice(0,-5))).filter(Boolean)
+ return fs.readdirSync(folder()).filter(n=>n.endsWith('.json')).map(n=>read(n.slice(0,-5))).filter(Boolean).map(a=>{
+  try{
+   const image=nativeImage.createFromPath(file(a.id,'.ico'))
+   if(!image.isEmpty())a.icon=image.resize({width:32,height:32}).toDataURL()
+  }catch{}
+  return a
+ })
 }
 function shortcut(a){
  const label=a.name.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,48).trim()||'Сайт'

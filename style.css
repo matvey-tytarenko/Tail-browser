@@ -70,6 +70,7 @@ dialog:has(#appPanel:not([hidden]))>:not(#appPanel,#done){display:none}
 #installButton{background:var(--accent);color:var(--contrast);font-weight:600}
 #appPanel small{display:block;color:#cecedd;overflow-wrap:anywhere;max-height:120px;overflow:auto}
 #installed>div{display:flex;gap:8px;margin-bottom:8px}
+#installed img{vertical-align:middle;margin-right:9px;object-fit:contain}
 #installed button:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #appPanel #appNote{color:#ffcb98}
 dialog:has(#library:not([hidden]))>:not(#library,#done){display:none}
@@ -141,7 +142,7 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 .extensionCard>div{gap:3px;font-size:12px}
 .extensionCard button:last-child{margin-left:auto}
 #drawer .launchExtension{color:var(--contrast);background:var(--accent)}
-#drawer>button{height:39px}
+#drawer>button{height:34px;padding-block:4px}
 #drawer small{margin:12px 11px 5px}
 .shieldCount{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 15%,transparent),#ffffff04)}
 .shieldCount strong{font-size:38px;line-height:1;color:var(--accent)}
