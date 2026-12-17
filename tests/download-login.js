@@ -53,7 +53,30 @@ app.once('browser-window-created',(_,win)=>{
    assert.equal(fs.statSync(dest).size,1048576)
    await run('$("downloadFox").click()')
    await until(()=>run('document.body.innerText.includes("demo.txt")'))
-   console.log('download ok')
+   const {shell,dialog}=require('electron')
+   const calls=[]
+   shell.openPath=async file=>{calls.push(['open',file]);return ''}
+   shell.showItemInFolder=file=>calls.push(['show',file])
+   let response=1
+   dialog.showMessageBox=async(_,options)=>{
+    calls.push(['confirm',options.detail])
+    return {response}
+   }
+   const click=action=>run('document.querySelector("[data-file-action='+action+']").click()')
+   await click('open')
+   await until(()=>calls.length===1)
+   await click('show')
+   await until(()=>calls.length===2)
+   await click('trash')
+   await until(()=>calls.length===3)
+   assert.deepEqual(calls,[['open',dest],['show',dest],['confirm',dest]])
+   assert(fs.existsSync(dest))
+   await until(()=>run('!!document.querySelector("[data-file-action=trash]:enabled")'))
+   response=0
+   await click('trash')
+   await until(()=>!fs.existsSync(dest))
+   await until(()=>run('!document.querySelector("[data-file-action]")'))
+   console.log('download actions ok')
    app.exit(0)
   }catch(e){console.error(e);app.exit(1)}
  })

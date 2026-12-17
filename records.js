@@ -1,4 +1,4 @@
-const {app,shell}=require('electron')
+const {app,shell,dialog}=require('electron')
 const fs=require('fs'),path=require('path')
 const {randomUUID}=require('crypto')
 const lists=new Map(),running=new Map()
@@ -58,15 +58,36 @@ function download(item,notify=()=>{}){
   report(true)
  })
 }
-function handle(type,action,id){
+async function handle(type,action,id,win){
  if(!['history','downloads'].includes(type))return []
  const rows=list(type)
  if(action==='clear'){rows.length=0;flush()}
  if(type==='history')return rows
- if(action==='show'){
+ if(['open','show','trash'].includes(action)){
   const row=rows.find(r=>r.id===id)
-  if(row?.path&&fs.existsSync(row.path))shell.showItemInFolder(row.path)
-  else return false
+  const missing='Файл перемещён или удалён.'
+  if(!row?.path||!path.isAbsolute(row.path))return missing
+  try{
+   const file=row.path
+   const stat=await fs.promises.lstat(file)
+   if(!stat.isFile())return missing
+   if(action==='open')return await shell.openPath(file)?'Не удалось открыть файл. Проверьте приложение для этого типа файлов.':null
+   if(action==='show'){shell.showItemInFolder(file);return null}
+   const {response}=await dialog.showMessageBox(win,{
+    type:'question',title:'Загрузки Tail',message:'Переместить файл в корзину Windows?',
+    detail:file,buttons:['В корзину','Отмена'],defaultId:1,cancelId:1,noLink:true
+   })
+   if(response!==0||!rows.includes(row))return null
+   const now=await fs.promises.lstat(file)
+   if(!now.isFile()||stat.ino!==now.ino||stat.mtimeMs!==now.mtimeMs)return 'Файл изменился. Удаление отменено.'
+   await shell.trashItem(file)
+   const index=rows.indexOf(row)
+   if(index!==-1){rows.splice(index,1);flush()}
+   return null
+  }catch(e){
+   if(e.code==='ENOENT')return missing
+   return action==='trash'?'Не удалось переместить файл в корзину.':'Не удалось получить доступ к файлу.'
+  }
  }
  return [...running.values(),...rows].map(({path,...row})=>({...row,available:!!path}))
 }

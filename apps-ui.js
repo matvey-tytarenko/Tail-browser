@@ -50,23 +50,46 @@ $('installSite').onsubmit=async e=>{
 }
 $('menu').onclick=()=>send('menu')
 let section,records=[],poll
+function downloadActions(row){
+ const actions=document.createElement('div')
+ actions.className='downloadActions'
+ for(const [action,label] of [['open','Открыть файл'],['show','Показать в папке'],['trash','Переместить файл в корзину']]){
+  const button=document.createElement('button')
+  button.dataset.fileAction=action
+  button.title=label
+  button.setAttribute('aria-label',label+' — '+row.title)
+  if(action==='trash'){
+   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>'
+  }else button.textContent=label
+  button.onclick=async()=>{
+   button.disabled=true
+   try{
+    const error=await tail.records('downloads',action,row.id)
+    if(error)alert(error)
+    else if(action==='trash'&&section==='downloads')await loadRecords()
+   }finally{button.disabled=false}
+  }
+  actions.append(button)
+ }
+ return actions
+}
 function drawRecords(){
  const box=$('records')
  const query=$('filter').value.toLowerCase().trim()
  box.replaceChildren()
  for(const row of records){
   if(!(row.title+' '+(row.url||'')).toLowerCase().includes(query))continue
-  const b=document.createElement('button')
+  const b=document.createElement(row.url?'button':'div')
   b.textContent=row.title
   const info=document.createElement('small')
   info.textContent=new Date(row.time).toLocaleString('ru')+' · '+(row.url||row.state)
   b.append(info)
-  b.title=row.url||'Показать в папке'
+  b.title=row.url||row.title
   if(row.url)b.onclick=()=>{dialog.close();send('go',row.url)}
-  else if(row.available)b.onclick=async()=>{
-   if(!await tail.records('downloads','show',row.id))alert('Файл перемещён или удалён.')
+  else{
+   b.className='downloadRow'
+   if(row.available)b.append(downloadActions(row))
   }
-  else b.disabled=true
   box.append(b)
  }
  if(!box.childElementCount)box.textContent=query?'Совпадений нет':'Список пуст'
@@ -79,7 +102,7 @@ async function loadRecords(action){
  records=rows
  drawRecords()
  clearTimeout(poll)
- if(type==='downloads'&&records.some(r=>/Ожидание|Загрузка|%/.test(r.state)))poll=setTimeout(loadRecords,700)
+ if(type==='downloads'&&records.some(r=>/Ожидание|Загрузка|Пауза|%/.test(r.state)))poll=setTimeout(loadRecords,700)
 }
 $('filter').oninput=drawRecords
 $('clearRecords').onclick=()=>{

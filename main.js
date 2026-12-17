@@ -311,6 +311,7 @@ function command(action,value){
   if(!icon.isEmpty())win.setIcon(icon)
   break
  }
+ case 'foxSurprise':add('https://www.youtube.com/watch?v=dQw4w9WgXcQ');break
  case 'new':add();break
  case 'go':go(value);break
  case 'select':select(t);break
@@ -346,7 +347,7 @@ function browse(url,fromWindows=false){
  }
  win=new BrowserWindow({frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  for(const event of ['maximize','unmaximize'])win.on(event,()=>win.webContents.send('maximized',win.isMaximized()))
- const keys={history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
+ const keys={foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
  win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
  win.setMenuBarVisibility(false)
  win.on('resize',layout)
@@ -410,7 +411,7 @@ ipcMain.handle('default-browser',(e,action)=>{
  if(!trusted(e))return 'error'
  return action==='choose'?defaults.openSettings():defaults.status()
 })
-ipcMain.handle('records',(e,...args)=>{if(trusted(e))return records.handle(...args)})
+ipcMain.handle('records',(e,type,action,id)=>{if(trusted(e))return records.handle(type,action,id,win)})
 ipcMain.handle('permissions',(e,change)=>{
  if(!trusted(e))return
  return {...permissions.settings(change),current:permissions.origin(active?.w?.getURL())}
