@@ -23,7 +23,11 @@ app.once('browser-window-created',(_,win)=>{
    await delay(400)
    await click('#skip')
    await run('send("go","http://127.0.0.1:'+server.address().port+'/")')
-   await delay(850)
+   for(let i=0;i<100;i++){
+    const w=win.contentView.children[0]?.webContents
+    if(w?.getTitle()==='Tail Tools'&&!w.isLoading())break
+    await delay(100)
+   }
    const page=s=>win.contentView.children[0].webContents.executeJavaScript(s)
    await click('#menu')
    await click('#drawer button[title="Блокировка рекламы"]')
@@ -34,7 +38,7 @@ app.once('browser-window-created',(_,win)=>{
    assert.equal(await page('getComputedStyle(document.querySelector(".ad-slot")).display'),'none')
    await click('#drawer button[title="Выключить на сайте"]')
    await click('#drawer button[title="Обновить страницу"]')
-   await delay(650)
+   for(let i=0;i<100&&!requests;i++)await delay(100)
    assert.equal(requests,1)
    assert(await page('window.adLoaded'))
    console.log('Site exception OK')
@@ -61,4 +65,4 @@ app.once('browser-window-created',(_,win)=>{
  })
 })
 require(process.argv.includes('--packed')?'../dist/release125/win-unpacked/resources/app.asar/main.js':'../main')
-setTimeout(()=>app.exit(2),32000)
+setTimeout(()=>app.exit(2),60000)

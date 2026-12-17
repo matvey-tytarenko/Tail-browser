@@ -70,12 +70,13 @@ function open(){
    win.contentView.addChildView(t.view)
    const w=t.view.webContents
    w.setWindowOpenHandler(({url})=>{
+    if(shield.popup(w,url))return {action:'deny'}
     if(web(url))setImmediate(()=>add(url))
     return {action:'deny'}
    })
    for(const event of ['will-navigate','will-redirect'])w.on(event,(e,url)=>{if(!web(url))e.preventDefault()})
    for(const event of ['page-title-updated','did-start-loading','did-stop-loading','did-navigate','did-navigate-in-page'])w.on(event,sync)
-   w.on('did-finish-load',()=>shield.cosmetic(w))
+   w.on('dom-ready',()=>shield.cosmetic(w))
    w.once('destroyed',()=>close(t))
    layout()
   }

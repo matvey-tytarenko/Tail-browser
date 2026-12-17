@@ -1,5 +1,6 @@
 const {app,BrowserWindow,dialog,shell,Menu,nativeImage}=require('electron')
 const fs=require('fs'),path=require('path'),crypto=require('crypto')
+const shield=require('./shield')
 const folder=()=>path.join(app.getPath('userData'),'site-apps')
 const file=(id,ext)=>path.join(folder(),id+ext)
 const valid=id=>/^[a-f0-9]{24}$/.test(id)
@@ -76,7 +77,9 @@ function open(a,browse){
  }
  page.on('will-navigate',e=>external(e,e.url))
  page.on('will-redirect',e=>{if(e.isMainFrame)external(e,e.url)})
+ page.on('dom-ready',()=>shield.cosmetic(page))
  page.setWindowOpenHandler(({url})=>{
+  if(shield.popup(page,url))return {action:'deny'}
   if(/^https?:\/\//i.test(url))setImmediate(()=>browse(url))
   return {action:'deny'}
  })

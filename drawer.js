@@ -81,7 +81,7 @@
   if(site)action(drawer,'shield',allowed?'Включить на сайте':'Выключить на сайте',()=>change('site')).disabled=!enabled
   action(drawer,'settings',enabled?'Отключить везде':'Включить защиту',()=>change('global'))
   if(site)action(drawer,'reload','Обновить страницу',()=>{send('dismiss');send('reload')})
-  element('p',drawer,'После изменения защиты обнови открытые страницы. Локальных правил по доменам — '+rules.toLocaleString('ru')+'.')
+  element('p',drawer,'После изменения защиты обнови открытые страницы. Локальных правил фильтрации — '+rules.toLocaleString('ru')+'.')
  }
  function translator(selection=''){
   header('Переводчик',menu)

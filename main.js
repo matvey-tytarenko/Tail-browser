@@ -263,10 +263,12 @@ function go(url,history,fromWindows=false,source=false){
   w.on('media-started-playing',()=>{t.media=true})
   w.on('media-paused',()=>{t.media=false})
   w.on('did-navigate',()=>{t.edited=false;t.media=false})
-  w.on('did-finish-load',()=>{if(!t.error){shield.cosmetic(w);records.visit(w)}})
+  w.on('dom-ready',()=>shield.cosmetic(w))
+  w.on('did-finish-load',()=>{if(!t.error)records.visit(w)})
   w.on('did-navigate-in-page',e=>{if(e.isMainFrame)records.visit(w)})
   // OAuth popups need a real WindowProxy, opener and the same session.
   w.setWindowOpenHandler(({url,disposition})=>{
+   if(shield.popup(w,url))return {action:'deny'}
    const blank=url==='about:blank'
    const target=URL.parse(url)
    const local=target&&['127.0.0.1','localhost','[::1]'].includes(target.hostname)
@@ -284,6 +286,7 @@ function go(url,history,fromWindows=false,source=false){
   })
   w.on('did-create-window',child=>{
    const popup=child.webContents
+   popup.on('dom-ready',()=>shield.cosmetic(popup))
    popup.setWindowOpenHandler(()=>({action:'deny'}))
    for(const event of ['will-navigate','will-redirect']){
     popup.on(event,(e,url)=>{if(!safe(url)&&url!=='about:blank')e.preventDefault()})
