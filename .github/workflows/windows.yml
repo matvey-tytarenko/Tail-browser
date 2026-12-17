@@ -49,6 +49,13 @@ jobs:
         run: |
           .\node_modules\.bin\electron.cmd tests/download-login.js --packed
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $rejected = $false
+          try { ./installer/check-signature.ps1 "$env:OUT/win-unpacked/resources/TailUpdate.exe" }
+          catch {
+            if ($_.Exception.Message -notlike '*Invalid or untimestamped*NotSigned*') { throw }
+            $rejected = $true
+          }
+          if (!$rejected) { throw 'Unsigned updater passed verification' }
           New-Item -ItemType Directory binaries
           Copy-Item "$env:OUT/win-unpacked/Tail.exe","$env:OUT/win-unpacked/resources/TailUpdate.exe" binaries
       - id: binaries

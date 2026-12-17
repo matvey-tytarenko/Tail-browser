@@ -47,7 +47,7 @@ app.once('browser-window-created',(_,win)=>{
    w.downloadURL(url+'/file')
    const label='$("downloadFox").querySelector("span").textContent'
    await until(()=>run('!$("downloadFox").hidden'))
-   assert(await run('!$("downloadFox").hidden && $("downloadFox").getAnimations({subtree:true}).length>0'))
+   assert(await run('!$("downloadFox").hidden && ($("downloadFox").getAnimations({subtree:true}).length>0)===motionEnabled()'))
    await until(()=>run(label+'.includes("50 %")'))
    await until(()=>run(label+'==="Загружено"'))
    assert.equal(fs.statSync(dest).size,1048576)
