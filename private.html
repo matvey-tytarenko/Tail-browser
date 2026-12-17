@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>Tail · Инкогнито</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf7ff;background:radial-gradient(ellipse at 50% 70%,#302048,transparent 65%),#100f1e;font:14px "Segoe UI";height:100vh;overflow:hidden}
+header,form,nav,nav div{display:flex;align-items:center;gap:6px}header,form{height:46px;padding:0 12px;background:#1a162b}
+header strong{color:#dfbaff;margin-right:10px}nav{overflow:auto;scrollbar-width:none;flex:0 1 auto}
+nav div{border-radius:10px;min-width:94px;width:180px;background:#ffffff08;gap:0}
+nav .on{background:#39304e;box-shadow:inset 0 2px #dbabff}
+button,input{font:inherit;color:inherit;padding:7px 10px;border:none;border-radius:9px;background:transparent;white-space:nowrap;cursor:pointer}
+button:hover{background:#ffffff12}button:disabled{opacity:.4}
+nav div button:first-child{overflow:hidden;text-overflow:ellipsis;flex:1;text-align:left}
+input{flex:1;cursor:text;background:#0e0b19;padding:8px 14px}input:focus{outline:1px solid #dcb0ff}
+main{width:min(490px,85vw);margin:clamp(16px,16vh,180px) auto;text-align:center}
+svg{height:80px;width:80px}h1{font-size:34px;letter-spacing:-1px;margin:12px 0}
+p{font-size:16px;color:#cfc5df;line-height:1.55}small{color:#c3a9d8;line-height:1.6}
+</style>
+<body><header><strong>☾　Инкогнито</strong><nav></nav><button data-op="new" title="Новая вкладка (Ctrl+T)">＋</button></header>
+<form><button type="button" data-op="back" title="Назад">←</button><button type="button" data-op="forward" title="Вперёд">→</button><button type="button" data-op="reload" title="Обновить">↻</button>
+<input aria-label="Адрес или поиск" autocomplete="off" spellcheck="false" placeholder="Поиск в DuckDuckGo или адрес сайта"></form>
+<main><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#d2a3ff" d="M4 5L24 17H40L60 5L56 37L32 59L8 37Z"/><path fill="#f3e7ff" d="M8 31L26 37L32 48L38 37L56 31L51 43L32 59L13 43Z"/><path fill="#131325" d="M9 22L32 26L55 22L51 34L38 38L32 31L26 38L13 34ZM26 46H38L32 52Z"/></svg>
+<h1>Приватное окно</h1>
+<p>Tail не записывает историю посещений и загрузок этого окна. При закрытии окна удаляются его cookies и данные сайтов.</p>
+<small>Скачанные файлы останутся на компьютере. Сайты и оператор сети по-прежнему могут видеть вашу активность.</small></main>
+<script src="private-ui.js"></script></body></html>

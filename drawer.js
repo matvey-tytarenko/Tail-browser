@@ -10,6 +10,7 @@
   reload:'M20 5v6h-6m6 0a8 8 0 1 0-2 7',
   dismiss:'M6 6l12 12M6 18L18 6',back:'M15 5l-7 7 7 7',
   fillLogin:'M14 8a5 5 0 1 1 2 4L7 21H3v-4l9-9zM18 7h.01',
+  private:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   history:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l4 2',
   downloads:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   apps:'M13 4H4v16h16v-9M19 2v8m-4-4h8',
@@ -50,6 +51,7 @@
   header('Tail')
   const row=(key,label,hint,fn)=>action(drawer,key,label,fn||(()=>send(key)),false,hint)
   element('small',drawer,'Библиотека')
+  row('private','Окно инкогнито','Ctrl+Shift+N')
   row('history','История','Ctrl+H')
   row('downloads','Загрузки','Ctrl+J')
   element('small',drawer,'Инструменты')

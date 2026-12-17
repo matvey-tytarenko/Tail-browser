@@ -356,6 +356,7 @@ function command(action,value){
   if(!icon.isEmpty())win.setIcon(icon)
   break
  }
+ case 'private':hideDrawer();require('./private').open();break
  case 'fillLogin':
   hideDrawer()
   if(!overlay)passwords.choose(win,w,()=>active?.w===w&&!overlay)
@@ -396,7 +397,7 @@ function browse(url,fromWindows=false){
  }
  win=new BrowserWindow({frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  for(const event of ['maximize','unmaximize'])win.on(event,()=>win.webContents.send('maximized',win.isMaximized()))
- const keys={fillLogin:'Ctrl+Shift+L',foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
+ const keys={private:'Ctrl+Shift+N',fillLogin:'Ctrl+Shift+L',foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
  win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
  win.setMenuBarVisibility(false)
  win.on('resize',layout)

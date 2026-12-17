@@ -142,7 +142,7 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 .extensionCard>div{gap:3px;font-size:12px}
 .extensionCard button:last-child{margin-left:auto}
 #drawer .launchExtension{color:var(--contrast);background:var(--accent)}
-#drawer>button{height:34px;padding-block:4px}
+#drawer>button{height:31px;padding-block:3px}
 #drawer small{margin:12px 11px 5px}
 .shieldCount{margin:14px 0;padding:16px;border-radius:16px;background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 15%,transparent),#ffffff04)}
 .shieldCount strong{font-size:38px;line-height:1;color:var(--accent)}
