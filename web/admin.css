@@ -1,0 +1,11 @@
+button,input{font:inherit;color:inherit;padding:10px 16px;border-radius:12px;border:1px solid #ffffff26;background:#211b30;min-width:0}
+button{cursor:pointer}
+button:hover{border-color:#edb3ff}
+form div,.tools{display:flex;align-items:center;gap:12px;margin:12px 0}
+input{flex:1}
+form button{color:#140d20;background:#edb3ff;font-weight:600}
+.tools,.date,time{font-size:14px}
+article{border:1px solid #ffffff1a;background:#211c30;border-radius:18px;padding:20px;margin:14px 0}
+strong{color:#ffcb72;letter-spacing:3px}
+time{display:inline-block;color:#c0bbcf;margin-left:12px}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
