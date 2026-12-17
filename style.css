@@ -148,3 +148,10 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 #drawer .translateBox p{margin:4px 0;font-size:12px;padding:0}
 #drawer button.launchExtension{background:var(--accent);color:var(--contrast)}
 #drawer button.launchExtension:hover{filter:brightness(1.09)}
+#downloadFox:not([hidden]){display:flex;align-items:center;gap:4px;position:relative;flex:none;height:38px;padding:0 10px 0 2px;background:#141329;color:white;font:600 12px "Segoe UI";font-variant-numeric:tabular-nums;z-index:2}
+#downloadFox svg{width:60px;height:38px;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 2px #190e28aa)}
+#downloadFox .morsel{opacity:0}
+#downloadFox i{position:absolute;height:3px;bottom:2px;left:64px;right:9px;border-radius:4px;background:#ffffff25;overflow:hidden}
+#downloadFox i:after{content:'';display:block;background:var(--accent);height:100%;width:var(--received);transition:width .22s}
+#downloadFox[data-done] i{display:none}
+#downloadFox[data-done] span{color:var(--accent)}

@@ -34,13 +34,18 @@ function visit(w){
  if(rows[0]?.url===u.href)rows.shift()
  save('history',{title:w.getTitle().slice(0,200)||u.hostname,url:u.href,time:Date.now()})
 }
-function download(item){
+function download(item,notify=()=>{}){
  item.setSaveDialogOptions({title:'Сохранить файл'})
  const row={id:randomUUID(),title:item.getFilename(),time:Date.now(),state:'Ожидание'}
  running.set(row.id,row)
- item.on('updated',()=>{
+ function report(done=false){
+  notify({id:row.id,title:row.title,state:row.state,done})
+ }
+ item.on('updated',(_,state)=>{
   const size=item.getTotalBytes()
-  row.state=size?Math.floor(100*item.getReceivedBytes()/size)+' %':'Загрузка…'
+  row.state=item.isPaused()?'Пауза':state==='interrupted'?'Ожидание':
+   size>0?Math.min(99,Math.floor(100*item.getReceivedBytes()/size))+' %':'Загрузка…'
+  report()
  })
  item.once('done',(_,state)=>{
   running.delete(row.id)
@@ -50,6 +55,7 @@ function download(item){
    row.title=path.basename(row.path)
   }
   save('downloads',row)
+  report(true)
  })
 }
 function handle(type,action,id){

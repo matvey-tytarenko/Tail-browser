@@ -114,7 +114,7 @@ function layout(){
 }
 function sync(){
  if(!win||win.isDestroyed()||!active)return
- win.webContents.send('state',tabs.map(({id,w,error,sleep,icon})=>({
+ win.webContents.send('state',tabs.filter(t=>!t.w?.isDestroyed()).map(({id,w,error,sleep,icon})=>({
   id,icon,title:sleep?.title||sleep?.url||w?.getTitle()||w?.getURL()||'Новая вкладка',
   url:sleep?.url||w?.getURL()||'',web:!!w,sleeping:!!sleep,error,
   loading:w?.isLoading(),back:w?.navigationHistory.canGoBack(),
@@ -156,11 +156,12 @@ function add(url,fromWindows=false,source=false){
  }else select(t)
 }
 function close(t){
- if(!t)return
- leaveVideo(t)
  const i=tabs.indexOf(t)
+ if(i<0||!win||win.isDestroyed())return
+ leaveVideo(t)
  tabs.splice(i,1)
- if(t.view){win.contentView.removeChildView(t.view);t.w.close({waitForBeforeUnload:false})}
+ if(t.view)win.contentView.removeChildView(t.view)
+ if(t.w&&!t.w.isDestroyed())t.w.close({waitForBeforeUnload:false})
  if(!tabs.length)add()
  else if(t===active)select(tabs[Math.min(i,tabs.length-1)])
  else sync()
@@ -194,6 +195,10 @@ function go(url,history,fromWindows=false,source=false){
   t.view=new WebContentsView({webPreferences:{partition:'persist:tail',preload:path.join(__dirname,'activity.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
   win.contentView.addChildView(t.view)
   const w=t.w=t.view.webContents
+  // A sign-in page can call window.close() independently of our toolbar.
+  w.once('destroyed',()=>{
+   if(t.w===w&&tabs.includes(t))close(t)
+  })
   w.on('focus',()=>{if(active===t&&drawer&&!extensionView)hideDrawer()})
   w.on('did-navigate',()=>{if(t===active&&extensionView?.webContents.getURL().startsWith('chrome-extension://'+extensions.skipId+'/'))hideDrawer();t.icon=null;t.iconRequest=null;scheduleSync()})
   w.on('page-favicon-updated',(_,urls)=>readIcon(t,w,urls))
@@ -215,7 +220,34 @@ function go(url,history,fromWindows=false,source=false){
   w.on('did-navigate',()=>{t.edited=false;t.media=false})
   w.on('did-finish-load',()=>{if(!t.error){shield.cosmetic(w);records.visit(w)}})
   w.on('did-navigate-in-page',e=>{if(e.isMainFrame)records.visit(w)})
-  w.setWindowOpenHandler(({url})=>{if(safe(url))setImmediate(()=>add(url));return {action:'deny'}})
+  // OAuth popups need a real WindowProxy, opener and the same session.
+  w.setWindowOpenHandler(({url,disposition})=>{
+   const blank=url==='about:blank'
+   const target=URL.parse(url)
+   const local=target&&['127.0.0.1','localhost','[::1]'].includes(target.hostname)
+   if(active===t&&!overlay&&permissions.origin(w.getURL())&&
+      (blank||target?.protocol==='https:'||local&&safe(url))&&
+      (disposition==='new-window'||target?.origin==='https://accounts.google.com')){
+    return {action:'allow',overrideBrowserWindowOptions:{
+     parent:win,frame:true,transparent:false,alwaysOnTop:false,fullscreen:false,
+     autoHideMenuBar:true,width:540,height:700,show:true,
+     webPreferences:{session:w.session,sandbox:true,contextIsolation:true,nodeIntegration:false,webSecurity:true}
+    }}
+   }
+   if(safe(url))setImmediate(()=>add(url))
+   return {action:'deny'}
+  })
+  w.on('did-create-window',child=>{
+   const popup=child.webContents
+   popup.setWindowOpenHandler(()=>({action:'deny'}))
+   for(const event of ['will-navigate','will-redirect']){
+    popup.on(event,(e,url)=>{if(!safe(url)&&url!=='about:blank')e.preventDefault()})
+   }
+   child.on('page-title-updated',e=>e.preventDefault())
+   const title=()=>child.setTitle('Tail  •  '+(URL.parse(popup.getURL())?.origin||''))
+   popup.on('did-navigate',title)
+   title()
+  })
   w.on('will-navigate',(e,url)=>{if(!safe(url))e.preventDefault()})
   for(const event of ['page-title-updated','did-start-loading','did-stop-loading','did-navigate','did-navigate-in-page'])w.on(event,scheduleSync)
   w.on('did-fail-load',(_,code,msg,url,main)=>{if(main&&code!==-3){t.error=msg;sync()}})
@@ -298,7 +330,9 @@ function setupSession(){
  const s=session.fromPartition('persist:tail')
  shield.setup(s)
  permissions.setup(s,w=>active?.w===w&&!overlay?win:null)
- s.on('will-download',(_,item)=>records.download(item))
+ s.on('will-download',(_,item)=>records.download(item,event=>{
+  if(win&&!win.isDestroyed())win.webContents.send('download-status',event)
+ }))
 }
 function browse(url,fromWindows=false){
  if(win&&!win.isDestroyed()){
@@ -322,7 +356,7 @@ function browse(url,fromWindows=false){
   hideDrawer()
   const old=tabs.splice(0)
   active=null;overlay=false;fullscreenTab=null;win=null
-  for(const t of old)t.w?.close()
+  for(const t of old)if(t.w&&!t.w.isDestroyed())t.w.close()
  })
  win.webContents.once('dom-ready',()=>{
   const state=upgrade.restore()

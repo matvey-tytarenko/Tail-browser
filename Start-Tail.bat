@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0" || exit /b 1
+if exist "Tail.exe" (
+  start "" "%CD%\Tail.exe"
+  exit /b 0
+)
 if not exist "main.js" if exist "Tail\main.js" cd /d "%~dp0Tail"
 if not exist "main.js" goto missing
 if exist "runtime\electron.exe" (

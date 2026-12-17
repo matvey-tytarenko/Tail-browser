@@ -9,7 +9,27 @@
 <button data-do="maximize" id="maximize" title="Развернуть"><svg viewBox="0 0 24 24"><path d="M4 13V5h8m8 6v8h-8"/></svg></button>
 <button data-do="quit" title="Закрыть окно"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg></button></div></div>
 <div class="row"><button id="back" data-do="back" title="Назад">←</button><button id="forward" data-do="forward" title="Вперёд">→</button><button id="reload" title="Обновить">↻</button>
-<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="extensionInstall" hidden>Установить в Tail</button><button id="updateBadge" hidden title="Скачать обновление и перезапустить Tail"></button><button id="save" title="Добавить на главную">☆</button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-expanded="false" aria-controls="drawer">☰</button></div></header>
+<input id="address" placeholder="Поиск или адрес сайта" spellcheck="false"><button id="extensionInstall" hidden>Установить в Tail</button><button id="updateBadge" hidden title="Скачать обновление и перезапустить Tail"></button><button id="save" title="Добавить на главную">☆</button><button hidden id="downloadFox" data-do="downloads" aria-label="Загрузки">
+<svg viewBox="0 0 74 44" aria-hidden="true">
+ <g class="pup" fill="#ff892f">
+  <path class="brush" d="M37 33Q7 46 2 9Q14 19 23 18Q32 17 37 33" fill="#ff681e"/>
+  <path class="brush" d="M2 9Q10 16 19 18L13 21L18 24L10 29Q4 22 2 9" fill="#fff4dd"/>
+  <g stroke="#432535" stroke-width="5" stroke-linecap="round">
+   <path class="paw" d="M32 32v8m15-8v8"/><path class="paw other" d="M37 32v8m15-8v8"/>
+  </g>
+  <ellipse cx="41" cy="29" rx="17" ry="10"/>
+  <path fill="#fff4dd" d="M40 36Q52 37 50 21L58 24Q59 42 40 36"/>
+  <g class="head">
+   <path d="M39 18L37 2L50 9L62 3L61 16L69 22Q57 37 39 26L35 25Z"/>
+   <path fill="#753444" d="M40 7L42 15L47 11Z"/>
+   <path class="jaw" fill="#fff4dd" d="M38 23Q47 19 54 24L68 21Q60 37 38 23"/>
+   <circle cx="55" cy="16" r="2.6" fill="#271933"/><circle cx="56" cy="15" r=".9" fill="white"/>
+   <circle cx="67" cy="21" r="2.7" fill="#271933"/>
+  </g>
+ </g>
+ <g class="morsel"><path fill="#fff" stroke="#8479cf" d="M59 13H71L78 20V37H59Z"/><path fill="#bcb4ff" d="M71 13V20H78"/><path stroke="#6246bb" stroke-width="2" fill="none" d="M68 21v11m-4-4 4 4 4-4"/></g>
+</svg>
+<span></span><i></i></button><button id="menu" title="Меню Tail" aria-label="Меню Tail" aria-expanded="false" aria-controls="drawer">☰</button></div></header>
 <main><canvas></canvas><section>
 <h1><img class="avatar" alt="">Tail</h1>
 <form id="search"><select id="engine"><option>Google</option><option>DuckDuckGo</option><option>Bing</option></select><input id="query" placeholder="Что ищем сегодня?" autocomplete="off"><button>→</button></form>
@@ -106,7 +126,7 @@
 <p>Быстрые ссылки</p><div id="list"></div>
 <form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
 <small id="notice"></small></dialog>
-<script src="ui.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="update-ui.js"></script><script src="drawer.js"></script>
+<script src="ui.js"></script><script src="download-fox.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="update-ui.js"></script><script src="drawer.js"></script>
 
 
 
