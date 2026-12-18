@@ -38,9 +38,11 @@
   const current=Array.from(jobs.values()).at(-1)||job
   button.hidden=false
   button.toggleAttribute('data-done',!jobs.size)
+  const warn=current.done&&current.risk&&current.state==='Загружено'
+  button.toggleAttribute('data-risk',!!warn)
   button.title=current.title+' · '+current.state+' (Ctrl+J)'
   button.setAttribute('aria-label','Загрузки: '+button.title)
-  button.querySelector('span').textContent=(jobs.size>1?jobs.size+' ↓  ':'')+current.state
+  button.querySelector('span').textContent=(jobs.size>1?jobs.size+' ↓  ':'')+(warn?'⚠ Осторожно':current.state)
   button.style.setProperty('--received',current.state.endsWith('%')?current.state.replace(' ',''):'0%')
   if(fresh)catchFile()
   if(!jobs.size)hide=setTimeout(()=>{button.hidden=true},3200)

@@ -2,6 +2,7 @@ const {BrowserWindow,WebContentsView,session,Menu}=require('electron')
 const {randomUUID}=require('node:crypto')
 const path=require('node:path')
 const shield=require('./shield')
+const downloadSafety=require('./download-safety')
 function web(url){
  const u=URL.parse(url)
  return u&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password
@@ -13,6 +14,8 @@ function open(){
  shield.setup(isolated)
  const win=new BrowserWindow({title:'Tail · Инкогнито',width:1160,height:780,minWidth:640,minHeight:440,
   backgroundColor:'#100f1e',webPreferences:{session:isolated,preload:path.join(__dirname,'private-preload.js'),sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ const guard=(e,item)=>downloadSafety.check(e,item,win)
+ isolated.on('will-download',guard)
  const ui=win.webContents,tabs=[]
  let active,closing=false,serial=0
  ui.on('will-navigate',e=>e.preventDefault())
@@ -107,6 +110,7 @@ function open(){
  win.on('resize',layout)
  win.on('closed',()=>{
   closing=true
+  isolated.off('will-download',guard)
   for(const t of tabs.splice(0)){
    const w=t.view?.webContents
    if(w&&!w.isDestroyed())w.close({waitForBeforeUnload:false})

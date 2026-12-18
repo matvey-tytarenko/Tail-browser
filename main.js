@@ -1,6 +1,7 @@
 const {app,BrowserWindow,WebContentsView,ipcMain,Menu,session,clipboard}=require('electron')
 const path=require('path')
 const records=require('./records')
+const downloadSafety=require('./download-safety')
 const passwords=require('./passwords')
 const permissions=require('./permissions')
 const updates=require('./updates')
@@ -384,9 +385,13 @@ function setupSession(){
  const s=session.fromPartition('persist:tail')
  shield.setup(s)
  permissions.setup(s,w=>active?.w===w&&!overlay?win:null)
- s.on('will-download',(_,item)=>records.download(item,event=>{
-  if(win&&!win.isDestroyed())win.webContents.send('download-status',event)
- }))
+ s.on('will-download',(e,item,source)=>{
+  const checked=downloadSafety.check(e,item,(source&&BrowserWindow.fromWebContents(source))||win)
+  if(!checked)return
+  records.download(item,event=>{
+   if(win&&!win.isDestroyed())win.webContents.send('download-status',event)
+  },checked.risk)
+ })
 }
 function browse(url,fromWindows=false){
  if(win&&!win.isDestroyed()){

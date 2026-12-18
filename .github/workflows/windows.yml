@@ -47,6 +47,8 @@ jobs:
           npx --yes electron-builder@26.18.0 --win --dir --x64 --config electron-builder.json --publish never
       - name: Check packaged application
         run: |
+          .\node_modules\.bin\electron.cmd tests/download-safety.js --packed
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\node_modules\.bin\electron.cmd tests/download-login.js --packed
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\node_modules\.bin\electron.cmd tests/surprise.js --packed

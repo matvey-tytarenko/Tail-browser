@@ -1,6 +1,7 @@
 const {app,shell,dialog}=require('electron')
 const fs=require('fs'),path=require('path')
 const {randomUUID}=require('crypto')
+const safety=require('./download-safety')
 const lists=new Map(),running=new Map()
 function filename(type){return path.join(app.getPath('userData'),type+'.json')}
 function list(type){
@@ -34,12 +35,12 @@ function visit(w){
  if(rows[0]?.url===u.href)rows.shift()
  save('history',{title:w.getTitle().slice(0,200)||u.hostname,url:u.href,time:Date.now()})
 }
-function download(item,notify=()=>{}){
+function download(item,notify=()=>{},risk=''){
  item.setSaveDialogOptions({title:'Сохранить файл'})
- const row={id:randomUUID(),title:item.getFilename(),time:Date.now(),state:'Ожидание'}
+ const row={id:randomUUID(),title:item.getFilename(),time:Date.now(),state:'Ожидание',risk}
  running.set(row.id,row)
  function report(done=false){
-  notify({id:row.id,title:row.title,state:row.state,done})
+  notify({id:row.id,title:row.title,state:row.state,risk:row.risk,done})
  }
  item.on('updated',(_,state)=>{
   const size=item.getTotalBytes()
@@ -47,13 +48,20 @@ function download(item,notify=()=>{}){
    size>0?Math.min(99,Math.floor(100*item.getReceivedBytes()/size))+' %':'Загрузка…'
   report()
  })
- item.once('done',(_,state)=>{
-  running.delete(row.id)
+ item.once('done',async(_,state)=>{
   row.state=state==='completed'?'Загружено':state==='cancelled'?'Отменено':'Прервано'
   if(state==='completed'){
    row.path=item.getSavePath()
    row.title=path.basename(row.path)
+   row.risk=safety.reason(row.title)||risk
+   if(!row.risk){
+    row.state='Проверка…'
+    try{row.risk=await safety.signature(row.path)}
+    catch{row.risk='Не удалось проверить тип файла.'}
+    row.state='Загружено'
+   }
   }
+  running.delete(row.id)
   save('downloads',row)
   report(true)
  })
@@ -71,7 +79,16 @@ async function handle(type,action,id,win){
    const file=row.path
    const stat=await fs.promises.lstat(file)
    if(!stat.isFile())return missing
-   if(action==='open')return await shell.openPath(file)?'Не удалось открыть файл. Проверьте приложение для этого типа файлов.':null
+   if(action==='open'){
+    const risk=safety.reason(path.basename(file))||row.risk||await safety.signature(file)
+    if(risk){
+     const result=await dialog.showMessageBox(win,safety.warning(path.basename(file),risk,'Всё равно открыть'))
+     if(result.response!==1||!rows.includes(row))return null
+    }
+    const now=await fs.promises.lstat(file)
+    if(!now.isFile()||stat.ino!==now.ino||stat.mtimeMs!==now.mtimeMs||stat.size!==now.size)return 'Файл изменился. Открытие отменено.'
+    return await shell.openPath(file)?'Не удалось открыть файл. Проверьте приложение для этого типа файлов.':null
+   }
    if(action==='show'){shell.showItemInFolder(file);return null}
    const {response}=await dialog.showMessageBox(win,{
     type:'question',title:'Загрузки Tail',message:'Переместить файл в корзину Windows?',
@@ -89,6 +106,6 @@ async function handle(type,action,id,win){
    return action==='trash'?'Не удалось переместить файл в корзину.':'Не удалось получить доступ к файлу.'
   }
  }
- return [...running.values(),...rows].map(({path,...row})=>({...row,available:!!path}))
+ return [...running.values(),...rows].map(({path,...row})=>({...row,risk:row.risk||(path?safety.reason(row.title):''),available:!!path&&row.state!=='Проверка…'}))
 }
 module.exports={visit,download,handle,downloading:()=>running.size>0}

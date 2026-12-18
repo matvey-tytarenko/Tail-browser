@@ -94,6 +94,12 @@ function drawRecords(){
   if(row.url)b.onclick=()=>{dialog.close();send('go',row.url)}
   else{
    b.className='downloadRow'
+   if(row.available&&row.risk){
+    const warning=document.createElement('small')
+    warning.className='downloadWarning'
+    warning.textContent='⚠ Осторожно! '+row.risk
+    b.append(warning)
+   }
    if(row.available)b.append(downloadActions(row))
   }
   box.append(b)
@@ -108,7 +114,7 @@ async function loadRecords(action){
  records=rows
  drawRecords()
  clearTimeout(poll)
- if(type==='downloads'&&records.some(r=>/Ожидание|Загрузка|Пауза|%/.test(r.state)))poll=setTimeout(loadRecords,700)
+ if(type==='downloads'&&records.some(r=>/Ожидание|Загрузка|Пауза|Проверка|%/.test(r.state)))poll=setTimeout(loadRecords,700)
 }
 $('filter').oninput=drawRecords
 $('clearRecords').onclick=()=>{
