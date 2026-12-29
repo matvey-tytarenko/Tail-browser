@@ -33,6 +33,10 @@ app.whenReady().then(async()=>{
   assert(await run(`document.querySelector("#downloads").scrollWidth<=document.querySelector("#downloads").clientWidth`))
   assert(await run(`document.querySelector("#downloads a").href.endsWith('/Tail-Setup-x64.exe')`))
   assert(await run(`document.getElementById('linuxDownload').href.endsWith('/v1.2.11/Tail-1.2.11-x86_64.AppImage')`))
+  assert(await run(`(()=>{
+   const box=document.querySelector('#downloads').getBoundingClientRect()
+   return Math.abs(box.left+box.right-innerWidth)<2 && Math.abs(box.top+box.bottom-innerHeight)<2
+  })()`))
   if(width===375)await run('document.querySelector("#closeDownloads").click()')
   else win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'})
   await new Promise(r=>setTimeout(r,150))
