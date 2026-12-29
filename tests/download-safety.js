@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-warnings-'))
 app.setPath('userData',dir)
-const root=process.argv.includes('--packed')?path.resolve(process.env.OUT||'dist/release125','win-unpacked/resources/app.asar'):path.resolve(__dirname,'..')
+const root=require('./app-root.cjs')
 const safety=require(path.join(root,'download-safety'))
 const server=require('node:http').createServer((req,res)=>{
  res.setHeader('Content-Disposition','attachment; filename=demo.pdf.exe')
@@ -17,7 +17,7 @@ async function until(fn){
 app.once('browser-window-created',(_,win)=>{
  win.webContents.once('did-finish-load',async()=>{
   try{
-   for(const name of ['file.PS1','note.docm','image.jpg.exe','note.lnk','file\u202etxt'])assert(safety.reason(name))
+   for(const name of ['Tail.AppImage','site.desktop','file.PS1','note.docm','image.jpg.exe','note.lnk','file\u202etxt'])assert(safety.reason(name))
    assert(!safety.reason('photo.jpg','application/octet-stream'))
    assert(safety.reason('note.txt','application/x-msdownload'))
    const hidden=path.join(dir,'note.txt')

@@ -1,9 +1,9 @@
 const {dialog}=require('electron')
 const {extname}=require('node:path')
 const controls=/[\u0000-\u001f\u007f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/
-const executable=new Set('exe msi msp mst com scr pif cpl dll sys drv ocx appx appxbundle msix msixbundle appinstaller application reg inf jar hta chm gadget xll'.split(' '))
+const executable=new Set('appimage run elf deb rpm exe msi msp mst com scr pif cpl dll sys drv ocx appx appxbundle msix msixbundle appinstaller application reg inf jar hta chm gadget xll'.split(' '))
 const scripts=new Set('bat cmd ps1 ps1xml psm1 psd1 vbs vbe js jse wsf wsh wsc sct sh py pyw'.split(' '))
-const shortcuts=new Set(['lnk','url','scf','website','search-ms','library-ms'])
+const shortcuts=new Set(['desktop','lnk','url','scf','website','search-ms','library-ms'])
 const macros=new Set(['docm','dotm','xlsm','xlam','xltm','pptm','ppam'])
 const binaries=new Set(['application/x-msdownload','application/x-msdos-program','application/x-msi','application/x-ms-installer','application/vnd.microsoft.portable-executable','application/x-dosexec','application/x-ms-application'])
 function reason(name,mime=''){
@@ -15,7 +15,7 @@ function reason(name,mime=''){
    return 'Двойное расширение может скрывать тип файла. Настоящее расширение — '+suffix+'.'
   if(shortcuts.has(ext))return 'Этот ярлык может запустить программу или открыть другой адрес.'
   if(scripts.has(ext))return 'Этот сценарий может выполнять команды на компьютере.'
-  return 'Файл '+suffix+' может запускать код или изменять настройки Windows.'
+  return 'Файл '+suffix+' может запускать код или изменять настройки системы.'
  }
  if(macros.has(ext))return 'Этот документ может содержать макросы, выполняющие команды.'
  if(binaries.has(mime.split(';')[0].trim().toLowerCase()))return 'Сервер указал исполняемый тип файла, хотя имя выглядит иначе.'

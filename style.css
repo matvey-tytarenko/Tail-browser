@@ -165,3 +165,4 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 #downloadFox i:after{content:'';display:block;background:var(--accent);height:100%;width:var(--received);transition:width .22s}
 #downloadFox[data-done] i{display:none}
 #downloadFox[data-done] span{color:var(--accent)}
+@media(max-height:600px){#drawer>button{min-height:31px}#drawer hr{margin-block:8px}}

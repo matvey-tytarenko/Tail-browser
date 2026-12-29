@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-private-'))
 app.setPath('userData',dir)
-const root=process.argv.includes('--packed')?path.resolve(process.env.OUT||'dist/release125','win-unpacked/resources/app.asar'):path.resolve(__dirname,'..')
+const root=require('./app-root.cjs')
 const server=require('node:http').createServer((req,res)=>{
  if(req.url==='/download')res.setHeader('Content-Disposition','attachment; filename=test.txt')
  res.end('<title>private test</title>')

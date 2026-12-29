@@ -1,6 +1,9 @@
 const {app,BrowserWindow,dialog,shell,Menu,nativeImage}=require('electron')
 const fs=require('fs'),path=require('path'),crypto=require('crypto')
 const shield=require('./shield')
+const linux=process.platform==='linux'
+const iconExt=linux?'.png':'.ico'
+const desktopEntry=a=>require('./linux-desktop').entry(a.name,file(a.id,iconExt),'--tail-site='+a.id)
 const folder=()=>path.join(app.getPath('userData'),'site-apps')
 const file=(id,ext)=>path.join(folder(),id+ext)
 const valid=id=>/^[a-f0-9]{24}$/.test(id)
@@ -17,19 +20,21 @@ function list(){
  if(!fs.existsSync(folder()))return []
  return fs.readdirSync(folder()).filter(n=>n.endsWith('.json')).map(n=>read(n.slice(0,-5))).filter(Boolean).map(a=>{
   try{
-   const image=nativeImage.createFromPath(file(a.id,'.ico'))
+   const image=nativeImage.createFromPath(file(a.id,iconExt))
    if(!image.isEmpty())a.icon=image.resize({width:32,height:32}).toDataURL()
   }catch{}
   return a
  })
 }
 function shortcut(a){
+ if(linux)return path.join(app.getPath('desktop'),'tail-'+a.id+'.desktop')
  const label=a.name.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,48).trim()||'Сайт'
  return path.join(app.getPath('desktop'),label+' (Tail '+a.id.slice(0,6)+').lnk')
 }
 const args=id=>(app.isPackaged?'':'"'+app.getAppPath()+'" ')+'--tail-site='+id
 function owned(a){
  try{
+  if(linux)return fs.readFileSync(shortcut(a),"utf8")===desktopEntry(a)
   const link=shell.readShortcutLink(shortcut(a))
   return link.args===args(a.id)&&link.target.toLowerCase()===process.execPath.toLowerCase()
  }catch{return false}
@@ -39,6 +44,7 @@ function saveIcon(id,data){
  const image=nativeImage.createFromDataURL(data)
  if(image.isEmpty())throw Error('Значок не загрузился')
  const png=image.resize({width:128,height:128}).toPNG()
+ if(linux)return fs.writeFileSync(file(id,iconExt),png)
  const header=Buffer.from([0,0,1,0,1,0,128,128,0,0,1,0,32,0,0,0,0,0,22,0,0,0])
  header.writeUInt32LE(png.length,14)
  fs.writeFileSync(file(id,'.ico'),Buffer.concat([header,png]))
@@ -52,21 +58,25 @@ function install(url,name,icon){
  if(fs.existsSync(shortcut(a))&&!owned(a))throw Error('Имя ярлыка уже занято')
  saveIcon(id,icon)
  fs.writeFileSync(file(id,'.json'),JSON.stringify(a))
- if(!shell.writeShortcutLink(shortcut(a),'create',{target:process.execPath,args:args(id),cwd:app.getAppPath(),icon:file(id,'.ico'),iconIndex:0,description:a.name,appUserModelId:'Tail.Site.'+id}))throw Error('Ярлык не создан. Проверьте доступ к рабочему столу.')
+ if(linux){
+  fs.mkdirSync(app.getPath('desktop'),{recursive:true})
+  if(owned(a))fs.unlinkSync(shortcut(a))
+  fs.writeFileSync(shortcut(a),desktopEntry(a),{mode:0o755,flag:'wx'})
+ }else if(!shell.writeShortcutLink(shortcut(a),'create',{target:process.execPath,args:args(id),cwd:app.getAppPath(),icon:file(id,'.ico'),iconIndex:0,description:a.name,appUserModelId:'Tail.Site.'+id}))throw Error('Ярлык не создан. Проверьте доступ к рабочему столу.')
  return a
 }
 function remove(a){
  if(owned(a))fs.unlinkSync(shortcut(a))
- for(const ext of ['.ico','.json'])fs.rmSync(file(a.id,ext),{force:true})
+ for(const ext of [iconExt,'.json'])fs.rmSync(file(a.id,ext),{force:true})
 }
 function open(a,browse){
  const existing=windows.get(a.id)
  if(existing){if(existing.isMinimized())existing.restore();existing.show();existing.focus();return existing}
  const origin=new URL(a.url).origin
- const w=new BrowserWindow({title:a.name+' — '+origin,width:1140,height:800,icon:file(a.id,'.ico'),backgroundColor:'#181827',webPreferences:{partition:'persist:tail',sandbox:true,contextIsolation:true,nodeIntegration:false}})
+ const w=new BrowserWindow({title:a.name+' — '+origin,width:1140,height:800,icon:file(a.id,iconExt),backgroundColor:'#181827',webPreferences:{partition:'persist:tail',sandbox:true,contextIsolation:true,nodeIntegration:false}})
  windows.set(a.id,w)
  w.on('closed',()=>windows.delete(a.id))
- w.setAppDetails({appId:'Tail.Site.'+a.id})
+ if(process.platform==='win32')w.setAppDetails({appId:'Tail.Site.'+a.id})
  w.setMenu(null)
  const page=w.webContents
  w.on('page-title-updated',e=>e.preventDefault())

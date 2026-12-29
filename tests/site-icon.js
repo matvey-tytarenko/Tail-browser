@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-icons-'))
 app.setPath('userData',dir)
 app.setPath('desktop',dir)
-const root=process.argv.includes('--packed')?path.resolve(process.env.OUT||'dist/release125','win-unpacked/resources/app.asar'):path.resolve(__dirname,'..')
+const root=require('./app-root.cjs')
 const sites=require(path.join(root,'site-apps'))
 const server=require('node:http').createServer((req,res)=>{
  if(req.url==='/manifest.json')return res.end(JSON.stringify({icons:[{src:'/large.svg',sizes:'192x192'}]}))
@@ -28,12 +28,15 @@ app.once('browser-window-created',(_,win)=>{
    const result=await run('tail.sites("install",{url:"'+url+'",name:"Icon test",icon:appIcon("X")})')
    assert(!result.error,result.error)
    const a=sites.list()[0]
-   const shortcut=shell.readShortcutLink(sites.shortcut(a))
-   const image=nativeImage.createFromBuffer(fs.readFileSync(shortcut.icon).subarray(22))
+   const shortcut=sites.shortcut(a)
+   const linux=process.platform==='linux'
+   if(linux)assert(fs.readFileSync(shortcut,'utf8').includes('--tail-site='+a.id))
+   const image=linux?nativeImage.createFromPath(path.join(dir,'site-apps',a.id+'.png')):
+    nativeImage.createFromBuffer(fs.readFileSync(shell.readShortcutLink(shortcut).icon).subarray(22))
    assert.equal(image.getSize().width,128)
    assert.deepEqual([...image.toBitmap().subarray(0,4)],[0,0,255,255])
    assert(a.icon?.startsWith('data:image/png'))
-   console.log('Manifest icon: red 128px Windows shortcut and app list OK')
+   console.log('Manifest icon: red 128px shortcut and app list OK')
    app.exit(0)
   }catch(e){console.error(e);app.exit(1)}
  })

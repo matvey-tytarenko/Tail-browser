@@ -50,7 +50,7 @@ async function manage(win,op){
   await fs.writeFile(file()+'.tmp',encrypted)
   await fs.rename(file()+'.tmp',file())
   return 'Сохранено в Tail: '+entries.size+'. Удалите незашифрованный CSV после проверки.'
- }catch{return 'Импорт или удаление не выполнены. Проверьте CSV из Edge и доступ к хранилищу Windows.'}
+ }catch{return 'Импорт или удаление не выполнены. Проверьте CSV из Edge и доступ к системному хранилищу.'}
  finally{busy=false}
 }
 async function choose(win,w,current){

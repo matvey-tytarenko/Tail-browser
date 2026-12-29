@@ -75,5 +75,5 @@ app.once('browser-window-created',(_,win)=>{
   }catch(e){console.error(e);app.exit(1)}
  })
 })
-require(process.argv.includes('--packed')?'../dist/release125/win-unpacked/resources/app.asar/main.js':'../main')
+require(require('node:path').join(require('./app-root.cjs'),'main.js'))
 setTimeout(()=>app.exit(2),30000)

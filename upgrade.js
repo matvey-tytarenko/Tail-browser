@@ -25,7 +25,7 @@ async function save(tabs,active){
  await fs.promises.rename(file()+'.tmp',file())
 }
 const cache=()=>path.join(app.getPath('userData'),'update-cache')
-function restore(){
+async function restore(){
  fs.promises.readdir(cache()).then(names=>Promise.all(names.filter(n=>/^Tail-update-[a-zA-Z0-9]+$/.test(n)).map(name=>fs.promises.rm(path.join(cache(),name),{recursive:true,force:true,maxRetries:5,retryDelay:800})))).catch(()=>{})
  const failed=path.join(app.getPath('userData'),'update-failed')
  if(fs.existsSync(failed)){
@@ -34,7 +34,7 @@ function restore(){
  }
  if(!fs.existsSync(file()))return
  try{
-  const state=JSON.parse(safeStorage.decryptString(fs.readFileSync(file())))
+  const state=JSON.parse((await safeStorage.decryptStringAsync(await fs.promises.readFile(file()))).result)
   fs.unlinkSync(file())
   return state
  }catch(e){console.warn('Session restore failed',e.message)}

@@ -14,10 +14,15 @@ app.setName('Tail')
 let win,active,overlay=false,serial=0
 const tabs=[]
 const safe=url=>/^https?:\/\//i.test(url)
-function windowsTarget(argv){
+function launchTarget(argv){
  const split=argv.lastIndexOf('--')
  if(split<0||argv.length!==split+2)return
  const target=argv[split+1]
+ if(process.platform==='linux'){
+  if(path.isAbsolute(target)&&/\.html?$/i.test(target))return require('node:url').pathToFileURL(target).href
+  const local=URL.parse(target)
+  if(local?.protocol==='file:'&&!local.host&&/\.html?$/i.test(local.pathname))return local.href
+ }
  if(safe(target))return URL.parse(target)?.href
  if(/^[a-z]:[\\/].*\.html?$/i.test(target))return require('node:url').pathToFileURL(target).href
 }
@@ -403,7 +408,7 @@ function browse(url,fromWindows=false){
   }
   return
  }
- win=new BrowserWindow({frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
+ win=new BrowserWindow({icon:process.platform==='linux'?path.join(__dirname,'installer/fox.png'):undefined,frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  for(const event of ['maximize','unmaximize'])win.on(event,()=>win.webContents.send('maximized',win.isMaximized()))
  const keys={private:'Ctrl+Shift+N',fillLogin:'Ctrl+Shift+L',foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
  win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
@@ -417,8 +422,10 @@ function browse(url,fromWindows=false){
   active=null;overlay=false;fullscreenTab=null;win=null
   for(const t of old)if(t.w&&!t.w.isDestroyed())t.w.close()
  })
- win.webContents.once('dom-ready',()=>{
-  const state=upgrade.restore()
+ const opening=win
+ win.webContents.once('dom-ready',async()=>{
+  const state=await upgrade.restore()
+  if(win!==opening||opening.isDestroyed())return
   if(state?.pages.length){
    for(const sleep of state.pages)tabs.push({id:++serial,sleep})
    select(tabs[state.index]||tabs[0])
@@ -460,6 +467,7 @@ ipcMain.handle('extensions',async(e,op,id)=>{
 })
 ipcMain.handle('updates',(e,action)=>{
  if(!trusted(e))return
+ if(action==='install'&&process.platform==='linux')return updates.show()
  if(action==='install')return upgrade.install(updates.available(),win,tabs,()=>active)
  if(action==='open')return updates.show()
  if(action==='check')return updates.check()
@@ -503,7 +511,7 @@ function launch(argv){
  const arg=argv.find(v=>/^--tail-site=[a-f0-9]{24}$/.test(v))
  const a=arg&&sites.read(arg.split('=')[1])
  if(a)sites.open(a,browse)
- else browse(windowsTarget(argv),true)
+ else browse(launchTarget(argv),true)
 }
 if(!app.requestSingleInstanceLock())app.quit()
 else{

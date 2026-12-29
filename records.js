@@ -91,7 +91,7 @@ async function handle(type,action,id,win){
    }
    if(action==='show'){shell.showItemInFolder(file);return null}
    const {response}=await dialog.showMessageBox(win,{
-    type:'question',title:'Загрузки Tail',message:'Переместить файл в корзину Windows?',
+    type:'question',title:'Загрузки Tail',message:'Переместить файл в корзину?',
     detail:file,buttons:['В корзину','Отмена'],defaultId:1,cancelId:1,noLink:true
    })
    if(response!==0||!rows.includes(row))return null

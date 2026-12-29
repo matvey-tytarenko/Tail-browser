@@ -24,7 +24,7 @@ app.whenReady().then(async()=>{
  const upgrade=require(process.env.TAIL_TEST_UPGRADE)
  const tab={pending:'https://example.org/'}
  if(process.argv.includes('--updated')){
-  const restored=upgrade.restore()
+  const restored=await upgrade.restore()
   fs.writeFileSync(p.join(base,'restarted'),restored?.pages[0]?.url||'missing')
   setTimeout(()=>app.quit(),3500)
   return

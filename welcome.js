@@ -9,7 +9,7 @@ function syncMotion(){
  for(const el of [$('motion'),$('guideMotion')]){
   el.checked=motionEnabled()
   el.disabled=reducedMotion.matches
-  el.title=reducedMotion.matches?'Анимации отключены в Windows':''
+  el.title=reducedMotion.matches?'Анимации отключены в системе':''
  }
  if(!motionEnabled())for(const anim of document.getAnimations())anim.cancel()
 }
@@ -33,7 +33,7 @@ function showStep(number){
  $('skip').hidden=step===2
  $('decline').hidden=step!==2||isDefault
  $('decline').textContent=waiting?'Закончить':'Нет, спасибо'
- $('nextStep').textContent=step<2?'Далее →':isDefault?'Готово':waiting?'Открыть ещё раз':'Да, открыть Windows'
+ $('nextStep').textContent=step<2?'Далее →':isDefault?'Готово':waiting?'Открыть ещё раз':tail.linux?'Да, выбрать Tail':'Да, открыть Windows'
  $('nextStep').disabled=busy
  dialog.scrollTop=0
  animateUI(steps[step],[{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}])
@@ -60,6 +60,11 @@ const messages={
  unsupported:'Выбор доступен в Windows.',
  opened:'В Windows нажми «Задать по умолчанию» для Tail.',
  error:'Не удалось открыть настройки. Проверь раздел «Приложения по умолчанию» в Windows.'
+}
+if(tail.linux){
+ $('defaultHelp').textContent='Разрешить Tail открывать веб-ссылки по умолчанию?'
+ $('chooseDefault').textContent='Сделать браузером по умолчанию'
+ messages.unknown=messages.error='Проверь выбор браузера в системных настройках.'
 }
 let request=0
 async function browserDefault(choose=false){

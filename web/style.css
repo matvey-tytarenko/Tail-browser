@@ -22,8 +22,11 @@ h1{font-size:clamp(46px,5.25vw,77px);line-height:1.05;letter-spacing:-.055em;mar
 em{font-style:normal;background:linear-gradient(105deg,var(--accent),var(--second));background-clip:text;color:transparent}
 p,small,footer{color:var(--muted)}
 .copy p{max-width:455px;font-size:clamp(16px,1.3vw,19px)}
-.actions{gap:22px;flex-wrap:wrap;margin:32px 0 12px}
-.primary{gap:12px;padding:15px 25px;color:#170e20;background:var(--accent);border-radius:14px;font-weight:700;font-size:18px;box-shadow:0 8px 36px var(--glow)}
+.actions{gap:12px;flex-wrap:wrap;margin:32px 0 12px}
+.primary{gap:9px;padding:14px 18px;color:#170e20;background:var(--accent);border-radius:14px;font-weight:700;font-size:18px;box-shadow:0 8px 36px var(--glow)}
+.primary span{font:600 12px/1.5 monospace;opacity:.76}
+.actions .primary{justify-content:center;min-width:184px}
+details code{overflow-wrap:anywhere;color:var(--accent)}
 .primary svg{width:21px;height:21px}
 .primary:hover{color:#100918;filter:brightness(1.09)}
 .zip{font-weight:600;font-size:15px}
@@ -68,7 +71,8 @@ nav{height:72px}
 .repo{padding:7px 10px;font-size:13px}
 .brand{font-size:23px}
 .brand img{width:32px;height:32px}
-.actions{flex-direction:column;gap:16px}
+.actions{flex-direction:column;gap:12px}
+.actions .primary{width:min(100%,290px)}
 .eyebrow{font-size:11px}
 .frame{padding:3px;border-radius:13px}
 .frame img{border-radius:10px}

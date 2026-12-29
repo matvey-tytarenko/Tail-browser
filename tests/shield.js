@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path')
 app.setPath('userData',fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-shield-')))
 app.commandLine.appendSwitch('host-resolver-rules','MAP *.test 127.0.0.1, MAP ads.doubleclick.net 127.0.0.1')
 app.commandLine.appendSwitch('no-proxy-server')
-const root=process.argv.includes('--packed')?path.resolve(process.env.OUT||'dist/release125','win-unpacked/resources/app.asar'):path.resolve(__dirname,'..')
+const root=require('./app-root.cjs')
 const shield=require(path.join(root,'shield'))
 const requests=[]
 const server=require('node:http').createServer((req,res)=>{

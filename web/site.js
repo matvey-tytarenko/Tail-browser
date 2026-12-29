@@ -58,7 +58,15 @@ fetch('/api/latest',{signal:AbortSignal.timeout(9000)})
  .then(release=>{
   if(!release||!/^\d+\.\d+\.\d+$/.test(release.version))return
   document.getElementById('releaseVersion').textContent=release.version
-  for(const link of document.querySelectorAll('a[download]')){
+  const image=`Tail-${release.version}-x86_64.AppImage`
+  // Keep the last published Linux build when the latest release is Windows-only.
+  const linux=document.getElementById('linuxDownload')
+  if(release.files.includes(image)){
+   linux.download=image
+   linux.href=`https://github.com/matvey-tytarenko/Tail-browser/releases/download/v${release.version}/${image}`
+   document.getElementById('linuxCommand').textContent='APPIMAGE_EXTRACT_AND_RUN=1 ./'+image
+  }
+  for(const link of document.querySelectorAll('a[download]:not(#linuxDownload)')){
    if(!release.files.includes(link.download)){
     link.removeAttribute('download')
     link.href='https://github.com/matvey-tytarenko/Tail-browser/releases/latest'

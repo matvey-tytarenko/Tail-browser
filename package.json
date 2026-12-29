@@ -7,7 +7,8 @@
   "license": "MIT",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "build:linux": "npx --yes electron-builder@26.18.0 --linux AppImage --x64 --config electron-builder.linux.cjs --publish never"
   },
   "devDependencies": {
     "electron": "^45.7.0"
@@ -17,5 +18,6 @@
     "@ghostery/adblocker": "2.20.3",
     "csv-parse": "7.0.3",
     "yauzl": "^3.4.0"
-  }
+  },
+  "desktopName": "tail-browser.desktop"
 }

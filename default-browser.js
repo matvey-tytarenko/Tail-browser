@@ -25,6 +25,12 @@ function registration(executable,project){
  ]
 }
 async function status(){
+ if(process.platform==='linux'){
+  try{
+   const {stdout}=await exec('xdg-settings',['get','default-web-browser'],{timeout:5000})
+   return stdout.trim()==='tail-browser-local.desktop'?'default':'other'
+  }catch{return 'unknown'}
+ }
  if(process.platform!=='win32')return 'unsupported'
  try{
   const handlers=await Promise.all(['http://example.org/','https://example.org/'].map(p=>app.getApplicationInfoForProtocol(p)))
@@ -38,6 +44,13 @@ async function status(){
  }catch{return 'unknown'}
 }
 async function openSettings(){
+ if(process.platform==='linux'){
+  try{
+   const desktop=require('./linux-desktop').register()
+   await exec('xdg-settings',['set','default-web-browser',desktop],{timeout:15000})
+   return await status()
+  }catch{return 'error'}
+ }
  if(process.platform!=='win32')return 'unsupported'
  try{
   for(const [key,name,data] of registration(process.execPath,app.isPackaged?null:app.getAppPath())){

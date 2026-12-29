@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs'),path=require('node:path')
 const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-vault-'))
 app.setPath('userData',dir)
-const root=process.argv.includes('--packed')?path.resolve(process.env.OUT||'dist/release125','win-unpacked/resources/app.asar'):path.resolve(__dirname,'..')
+const root=require('./app-root.cjs')
 const vault=require(path.join(root,'passwords'))
 app.whenReady().then(async()=>{
  const csv=path.join(dir,'sample.csv')

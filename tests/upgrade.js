@@ -9,10 +9,10 @@ app.whenReady().then(async()=>{
  try{
  const tabs=[{}, {sleep:{url:'https://example.org/',title:'test',entries:[{url:'https://example.org/'}],index:0}}, {pending:'file:///C:/test.html'}]
  await upgrade.save(tabs,tabs[1])
- const state=upgrade.restore()
+ const state=await upgrade.restore()
  assert.equal(state.index,1)
  assert.deepEqual(state.pages.map(x=>x?.url),[undefined,tabs[1].sleep.url,tabs[2].pending])
- assert(!upgrade.restore())
+ assert(!await upgrade.restore())
  const bytes=Buffer.from('test payload')
  const digest='sha256:'+require('crypto').createHash('sha256').update(bytes).digest('hex')
  const asset={name:'Tail-Setup-x64.exe',size:bytes.length,digest}

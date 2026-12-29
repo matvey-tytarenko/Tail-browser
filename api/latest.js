@@ -6,7 +6,7 @@ module.exports=async function latest(req,res){
   if(!response.ok)throw Error('GitHub unavailable')
   const release=await response.json()
   if(release.draft||release.prerelease||!/^v\d+\.\d+\.\d+$/.test(release.tag_name))throw Error('Invalid release')
-  const files=release.assets.filter(a=>a.state==='uploaded'&&['Tail-Setup-x64.exe','Tail-Windows-x64.zip','Start-Tail.bat'].includes(a.name)).map(a=>a.name)
+  const files=release.assets.filter(a=>a.state==='uploaded'&&['Tail-Setup-x64.exe','Tail-Windows-x64.zip','Start-Tail.bat',`Tail-${release.tag_name.slice(1)}-x86_64.AppImage`].includes(a.name)).map(a=>a.name)
   if(!files.includes('Tail-Setup-x64.exe'))throw Error('Installer missing')
   res.setHeader('Cache-Control','public, max-age=60, s-maxage=300, stale-while-revalidate=300')
   return res.status(200).json({version:release.tag_name.slice(1),files})
