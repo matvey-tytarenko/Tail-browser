@@ -28,12 +28,11 @@
 <div class="eyebrow"><i></i> TAIL <span id="releaseVersion"></span>　 /　 WINDOWS + LINUX · X64</div>
 <h1>Твой браузер.<br><em>Твой стиль.</em></h1>
 <p>Tail — браузер на Chromium с открытым кодом. Настрой каждый цвет, усыпи лишние вкладки и запускай любимые сайты с рабочего стола.</p>
-<div class="actions" role="group" aria-label="Скачать Tail для своей системы">
-<a class="primary" href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe" download="Tail-Setup-x64.exe"><svg aria-hidden="true"><use href="#windows"/></svg>Windows <span>EXE</span></a>
-<a class="primary" id="linuxDownload" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x86_64.AppImage" download="Tail-1.2.10-x86_64.AppImage"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 6 6-6 6m9 0h7"/></svg>Linux <span>AppImage</span></a>
+<div class="actions">
+<button class="primary" id="installButton" aria-haspopup="dialog" aria-controls="downloads"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Установить</button>
 </div>
-<small>
-<a class="zip" href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip" download="Tail-Windows-x64.zip">Windows ZIP ↓</a> · <a href="#install">Как установить?</a></small>
+<small><a href="#install">Как установить?</a></small>
+<noscript><a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest">Скачать с GitHub</a></noscript>
 </div>
 <div class="showcase" id="themes">
 <div class="sky" aria-hidden="true"></div><div class="frame"><div class="screen"><img src="anime.png" alt="Tail с темой Аниме. Сакура и луна над горами" id="shot" width="1320" height="850" fetchpriority="high">
@@ -74,6 +73,14 @@
 <details><summary>Как обновлять браузер?</summary><p>С версии 1.2.0 в установленном через EXE браузере нажми «Доступно обновление» → «Обновить». Tail проверит загрузку и перезапустится с твоими вкладками и настройками. Сначала сохрани текст в формах. На Linux закрой Tail и замени AppImage новой версией. Для перехода с 1.1.0 и обновления ZIP скачай новую версию вручную.</p></details>
 </section>
 </main>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+<div class="sheetHead"><h2 id="downloadTitle">Выбери систему</h2><button id="closeDownloads" aria-label="Закрыть">×</button></div>
+<ul>
+<li><a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe" download="Tail-Setup-x64.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#windows"/></svg><span>Windows<small>10 и 11 · x64 · Установщик EXE</small></span></a></li>
+<li><a id="linuxDownload" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x86_64.AppImage" download="Tail-1.2.10-x86_64.AppImage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span>Linux<small>x86_64 · AppImage</small></span></a></li>
+<li><a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip" download="Tail-Windows-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9m-9 4h4"/></svg><span>Windows ZIP<small>x64 · Без установки</small></span></a></li>
+</ul>
+</dialog>
 <footer class="wrap"><a class="brand" href="#"><img src="fox.png" alt="" width="34" height="34">Tail</a><a href="https://github.com/matvey-tytarenko/Tail-browser/blob/main/LICENSE">MIT License ↗</a><button id="reviewLink" type="button" hidden>Оставить отзыв</button><a href="/privacy.html">Конфиденциальность</a><a href="#download">К загрузке ↑</a></footer>
 <aside id="review" hidden aria-labelledby="reviewTitle">
 <button type="button" id="dismissReview" aria-label="Закрыть и больше не показывать">×</button>

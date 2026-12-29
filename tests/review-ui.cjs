@@ -25,9 +25,20 @@ app.whenReady().then(async()=>{
  }
  await visit()
  assert(await run('!review.hidden && review.getBoundingClientRect().right<=innerWidth'))
- assert(await run(`[...document.querySelectorAll('.actions a')].every(a=>a.getBoundingClientRect().right<=innerWidth)`))
- assert(await run(`document.querySelector('.actions a').href.endsWith('/Tail-Setup-x64.exe')`))
- assert(await run(`document.getElementById('linuxDownload').href.endsWith('/v1.2.11/Tail-1.2.11-x86_64.AppImage')`))
+ for(const width of [375,1280]){
+  win.setSize(width,760)
+  await run('document.querySelector("#installButton").click()')
+  await new Promise(r=>setTimeout(r,400))
+  assert(await run(`document.querySelector("#downloads:modal")!==null && document.querySelectorAll("#downloads a").length===3`))
+  assert(await run(`document.querySelector("#downloads").scrollWidth<=document.querySelector("#downloads").clientWidth`))
+  assert(await run(`document.querySelector("#downloads a").href.endsWith('/Tail-Setup-x64.exe')`))
+  assert(await run(`document.getElementById('linuxDownload').href.endsWith('/v1.2.11/Tail-1.2.11-x86_64.AppImage')`))
+  if(width===375)await run('document.querySelector("#closeDownloads").click()')
+  else win.webContents.sendInputEvent({type:'keyDown',keyCode:'Escape'})
+  await new Promise(r=>setTimeout(r,150))
+  assert(await run(`!document.querySelector("#downloads").open && document.activeElement.id==="installButton"`))
+ }
+ win.setSize(375,760)
  await run('declineReview.click()')
  await visit()
  assert(await run('review.hidden && !reviewLink.hidden'))

@@ -74,3 +74,17 @@ fetch('/api/latest',{signal:AbortSignal.timeout(9000)})
    }
   }
  }).catch(()=>{})
+
+const downloads=document.getElementById('downloads')
+const installButton=document.getElementById('installButton')
+installButton.onclick=()=>{
+ installButton.focus({preventScroll:true})
+ downloads.showModal()
+}
+document.getElementById('closeDownloads').onclick=()=>downloads.close()
+downloads.onclick=event=>{
+ if(event.target.closest('a'))downloads.close()
+ if(event.target!==downloads)return
+ const box=downloads.getBoundingClientRect()
+ if(event.clientX<box.left||event.clientX>box.right||event.clientY<box.top||event.clientY>box.bottom)downloads.close()
+}
