@@ -10,25 +10,37 @@ function newer(a,b){
  for(let i=0;i<3;i++)if(left[i]!==right[i])return left[i]>right[i]
  return false
 }
-let pending,last
+const linux=process.platform==='linux'&&process.arch==='x64'
+let pending,last,lastTag
 async function latest(){
- for(const url of [endpoint,fallback]){
+ const sources=linux?[endpoint+'?platform=linux',fallback.replace('/latest','?per_page=100')]:[endpoint,fallback]
+ for(const url of sources){
   try{
    const response=await fetch(url,{headers:{'User-Agent':'Tail-update-check'},signal:AbortSignal.timeout(8000),redirect:'error'})
    if(!response.ok)continue
    const data=await response.json()
-   const value=url===endpoint?data.version:data.tag_name?.replace(/^v/,'')
-   if(valid(value)&&!data.prerelease&&!data.draft)return value
+   if(linux&&Array.isArray(data)){
+    const release=require('./linux-release')(data)
+    if(release)return release
+    continue
+   }
+   const version=url===sources[0]?data.version:data.tag_name?.replace(/^v/,'')
+   if(!valid(version)||data.prerelease||data.draft)continue
+   const tag=linux?data.tag:'v'+version
+   if(tag==='v'+version||tag==='linux-'+version)return {version,tag}
   }catch{}
  }
 }
 async function check(){
  if(!pending)pending=latest().finally(()=>{pending=null})
- const version=await pending
- if(version&&newer(version,current))last=version
- return {current,available:last,failed:!version}
+ const release=await pending
+ if(release){
+  last=newer(release.version,current)?release.version:undefined
+  lastTag=release.tag
+ }
+ return {current,available:last,failed:!release}
 }
 async function show(){
- if(last)await shell.openExternal(repo+'/releases/tag/v'+last)
+ if(last)await shell.openExternal(repo+'/releases/tag/'+lastTag)
 }
 module.exports={check,show,newer,available:()=>last}
