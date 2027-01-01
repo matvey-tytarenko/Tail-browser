@@ -132,7 +132,7 @@ function displayName(m,dir){
  return m.name
 }
 let installing=false
-async function install(win,id){
+async function install(win,id,enabled=true){
  if(installing||!valid(id))return
  if(fs.existsSync(folder(id)))return dialog.showMessageBox(win,{message:'Расширение уже установлено',detail:'Управление доступно в меню ☰ → Расширения.'})
  installing=true
@@ -145,7 +145,10 @@ async function install(win,id){
   if(response!==1)return
   fs.renameSync(dir,folder(id))
   dir=null
-  try{await load(id)}catch(e){fs.rmSync(folder(id),{recursive:true});throw e}
+  try{
+   if(enabled)await load(id)
+   else fs.writeFileSync(disabled(id),'')
+  }catch(e){fs.rmSync(folder(id),{recursive:true});throw e}
   dialog.showMessageBox(win,{message:'Расширение установлено',detail:'Перезагрузите открытые страницы. Управление доступно в меню ☰ → Расширения.'})
  }catch(e){
   console.warn(e.message)
@@ -191,4 +194,4 @@ async function manage(win,op,id){
  }
  return list()
 }
-module.exports={skipId,init,manage,popupURL,listing,install,fetchPackage,unpack,verify}
+module.exports={skipId,list,init,manage,popupURL,listing,install,fetchPackage,unpack,verify}

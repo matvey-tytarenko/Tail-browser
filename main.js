@@ -478,6 +478,10 @@ ipcMain.handle('default-browser',(e,action)=>{
  if(!trusted(e))return 'error'
  return action==='choose'?defaults.openSettings():defaults.status()
 })
+ipcMain.handle('profile-sync',(e,op,data)=>{
+ if(!trusted(e)||e.senderFrame.url!==require('node:url').pathToFileURL(path.join(__dirname,'index.html')).href)return
+ return require('./profile-sync').handle(win,op,data)
+})
 ipcMain.handle('passwords',(e,op)=>{if(trusted(e))return passwords.manage(win,op)})
 ipcMain.handle('records',(e,type,action,id)=>{if(trusted(e))return records.handle(type,action,id,win)})
 ipcMain.handle('permissions',(e,change)=>{

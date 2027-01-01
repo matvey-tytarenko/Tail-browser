@@ -69,4 +69,17 @@ async function choose(win,w,current){
   }))]).popup({window:win})
  }catch{if(!win.isDestroyed())return info('Не удалось открыть хранилище паролей.')}
 }
-module.exports={manage,choose,rows}
+async function merge(records){
+ if(busy)throw Error('Vault busy')
+ busy=true
+ try{
+  const current=await read()
+  const key=entry=>JSON.stringify([entry.origin,entry.user])
+  const entries=new Map(current.map(entry=>[key(entry),entry]))
+  for(const entry of records)if(!entries.has(key(entry)))entries.set(key(entry),entry)
+  const encrypted=await safeStorage.encryptStringAsync(JSON.stringify([...entries.values()]))
+  await fs.writeFile(file()+'.tmp',encrypted,{mode:0o600})
+  await fs.rename(file()+'.tmp',file())
+ }finally{busy=false}
+}
+module.exports={manage,choose,rows,read,merge}

@@ -166,3 +166,8 @@ dialog:has(#guide:not([hidden])){top:calc(50% + 44px);bottom:auto;right:18px;tra
 #downloadFox[data-done] i{display:none}
 #downloadFox[data-done] span{color:var(--accent)}
 @media(max-height:600px){#drawer>button{min-height:31px}#drawer hr{margin-block:8px}}
+#profileSync p,#profileSync small{display:block;font-size:13px;line-height:1.45;margin:8px 0}
+#profileSync input[type=password]{width:100%;background:#0003;padding:10px}
+#profileSync button{background:#ffffff12;margin:5px 0}
+#profileSync #syncConnect{background:var(--accent);color:var(--contrast)}
+#profileSync #syncStatus{color:var(--accent);overflow-wrap:anywhere}

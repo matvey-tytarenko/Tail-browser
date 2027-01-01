@@ -89,6 +89,22 @@
 <button id="checkUpdates">Проверить сейчас</button>
 <button id="openRelease" hidden>Обновить</button>
 </details>
+<details id="profileSync">
+<summary>Профиль и Google Диск · Бета</summary>
+<p>Сохраняй быстрые ссылки, настройки и список расширений. После переустановки войди через эту кнопку и введи ту же фразу. Вход на сайты и внутренние данные расширений не переносятся.</p>
+<label for="syncPhrase">Отдельная фраза восстановления</label>
+<input id="syncPhrase" type="password" autocomplete="off" minlength="12" maxlength="512" placeholder="От 12 символов">
+<small>Сохрани фразу отдельно. Без неё копию не открыть. Не используй пароль Google.</small>
+<label><input id="syncLogins" type="checkbox"> Включить пароли из хранилища Tail</label>
+<div>
+<button id="syncConnect">Войти через Google</button>
+<button id="syncSave" hidden>Сохранить сейчас</button>
+<button id="syncDisconnect" hidden>Отключить</button>
+</div>
+<small>В тестовой версии для входа нужен файл клиента Google OAuth для Tail. При подключении копия обновляется каждые 5 минут.</small>
+<div><button id="syncExport">Сохранить в файл</button> <button id="syncImport">Восстановить из файла</button></div>
+<small id="syncStatus" role="status"></small>
+</details>
 <details id="passwordSettings">
 <summary>Пароли из Microsoft Edge</summary>
 <p>В Edge откройте «Пароли» и экспортируйте их в CSV. Выберите этот файл здесь. После проверки удалите CSV — пароли в нём видны открытым текстом.</p>
@@ -134,7 +150,7 @@
 <p>Быстрые ссылки</p><div id="list"></div>
 <form id="edit"><input id="name" required placeholder="Название" maxlength="30"><input id="url" required placeholder="Адрес сайта"><button>Добавить</button></form>
 <small id="notice"></small></dialog>
-<script src="ui.js"></script><script src="download-fox.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="update-ui.js"></script><script src="drawer.js"></script>
+<script src="ui.js"></script><script src="download-fox.js"></script><script src="art.js"></script><script src="custom.js"></script><script src="apps-ui.js"></script><script src="welcome.js"></script><script src="privacy.js"></script><script src="sync-ui.js"></script><script src="update-ui.js"></script><script src="drawer.js"></script>
 
 
 

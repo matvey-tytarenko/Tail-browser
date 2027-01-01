@@ -1,0 +1,35 @@
+const {app,dialog}=require('electron')
+const assert=require('node:assert/strict')
+const fs=require('node:fs'),path=require('node:path')
+const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'tail-sync-ui-'))
+const file=path.join(dir,'private.tailbackup')
+app.setPath('userData',dir)
+dialog.showSaveDialog=async()=>({filePath:file})
+dialog.showOpenDialog=async()=>({filePaths:[file]})
+dialog.showMessageBox=async()=>({response:1})
+app.once('browser-window-created',(_,win)=>{
+ win.webContents.once('did-finish-load',async()=>{
+  try{
+   const run=s=>win.webContents.executeJavaScript(s)
+   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+   await delay(700)
+   await run('$("skip").click();panel();$("profileSync").open=true;theme("game")')
+   assert(await run('$("syncStatus").textContent.includes("отключена")'))
+   const invoke=async name=>{
+    await run('$("syncPhrase").value="example-only-profile";$("sync'+name+'").click()')
+    for(let i=0;i<100&&await run('$("syncExport").disabled');i++)await delay(100)
+    assert.equal(await run('$("syncPhrase").value'),'')
+    return run('$("syncStatus").textContent')
+   }
+   assert.match(await invoke('Export'),/сохранена/)
+   assert(fs.existsSync(file))
+   await run('theme("anime")')
+   assert.match(await invoke('Import'),/восстановлен/)
+   assert.equal(await run('db.mode'),'game')
+   console.log('Settings IPC, encrypted export and theme restore OK')
+   app.exit(0)
+  }catch(e){console.error(e);app.exit(1)}
+ })
+})
+require(path.join(require('./app-root.cjs'),'main.js'))
+setTimeout(()=>app.exit(2),30000)
