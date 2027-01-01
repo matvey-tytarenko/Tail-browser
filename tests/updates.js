@@ -9,7 +9,7 @@ assert(!newer('1.1.0-beta','1.0.0'))
 let opened
 shell.openExternal=async url=>{opened=url}
 let version='1.1.0'
-global.fetch=async()=>({ok:true,json:async()=>({version})})
+global.fetch=async()=>({ok:true,json:async()=>({version,tag:"linux-"+version})})
 app.once('browser-window-created',(_,win)=>{
  win.webContents.once('did-finish-load',async()=>{
  try{
@@ -20,7 +20,7 @@ app.once('browser-window-created',(_,win)=>{
  await run('checkVersion()')
  assert(await run('!badge.hidden&&badge.textContent.includes("1.3.0")'))
  await run('tail.updates("open")')
- assert.equal(opened,'https://github.com/matvey-tytarenko/Tail-browser/releases/tag/v1.3.0')
+ assert.equal(opened,'https://github.com/matvey-tytarenko/Tail-browser/releases/tag/'+(process.platform==='linux'&&process.arch==='x64'?'linux-':'v')+'1.3.0')
  console.log('Update notification OK')
  app.exit()
  }catch(e){console.error(e);app.exit(1)}

@@ -3,7 +3,7 @@ const {beforePack,win,nsis,extraResources,...shared}=require('./electron-builder
 module.exports={
  ...shared,
  toolsets:{appimage:'1.0.3'},
- files:[...shared.files,'linux-desktop.js','installer/fox.png'],
+ files:[...shared.files,'linux-desktop.js','linux-release.js','installer/fox.png'],
  directories:{...shared.directories,output:'dist/linux'},
  extraResources:extraResources.filter(resource=>resource.to!=='TailUpdate.exe'),
  linux:{

@@ -2,9 +2,16 @@ const endpoint='https://api.github.com/repos/matvey-tytarenko/Tail-browser/relea
 module.exports=async function latest(req,res){
  if(!['GET','HEAD'].includes(req.method))return res.status(405).end()
  try{
-  const response=await fetch(endpoint,{headers:{'User-Agent':'Tail-release-service',Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(6500)})
+  const linux=req.query?.platform==='linux'
+  const response=await fetch(linux?endpoint.replace('/latest','?per_page=100'):endpoint,{headers:{'User-Agent':'Tail-release-service',Accept:'application/vnd.github+json'},signal:AbortSignal.timeout(6500)})
   if(!response.ok)throw Error('GitHub unavailable')
   const release=await response.json()
+  if(linux){
+   const image=require('../linux-release')(release)
+   if(!image)throw Error('Missing AppImage')
+   res.setHeader('Cache-Control','public, max-age=60, s-maxage=120')
+   return res.status(200).json(image)
+  }
   if(release.draft||release.prerelease||!/^v\d+\.\d+\.\d+$/.test(release.tag_name))throw Error('Invalid release')
   const version=release.tag_name.slice(1)
   const supported=['Tail-Setup-x64.exe','Tail-Windows-x64.zip','Start-Tail.bat',
