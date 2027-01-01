@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),asse
 app.setPath('userData',fs.mkdtempSync(path.join(os.tmpdir(),'tail-site-')))
 let sent,extra=[]
 const server=require('node:http').createServer(async(req,res)=>{
- if(req.url==='/api/latest')return res.end(JSON.stringify({version:'1.2.11',files:['Tail-Setup-x64.exe','Tail-Windows-x64.zip','Tail-1.2.11-x86_64.AppImage']}))
+ if(req.url==='/api/latest')return res.end(JSON.stringify({version:'1.2.11',files:['Tail-Setup-x64.exe','Tail-Windows-x64.zip','Tail-1.2.11-x86_64.AppImage','Tail-1.2.11-arm64.dmg']}))
  if(req.url.startsWith('/api/')){
   res.setHeader('content-type','application/json')
   if(req.method==='POST'){let s='';for await(const chunk of req)s+=chunk;sent=JSON.parse(s)}
@@ -29,10 +29,12 @@ app.whenReady().then(async()=>{
   win.setSize(width,760)
   await run('document.querySelector("#installButton").click()')
   await new Promise(r=>setTimeout(r,400))
-  assert(await run(`document.querySelector("#downloads:modal")!==null && document.querySelectorAll("#downloads a").length===3`))
+  assert(await run(`document.querySelector("#downloads:modal")!==null && document.querySelectorAll("#downloads a").length===5`))
   assert(await run(`document.querySelector("#downloads").scrollWidth<=document.querySelector("#downloads").clientWidth`))
   assert(await run(`document.querySelector("#downloads a").href.endsWith('/Tail-Setup-x64.exe')`))
   assert(await run(`document.getElementById('linuxDownload').href.endsWith('/v1.2.11/Tail-1.2.11-x86_64.AppImage')`))
+  assert(await run(`document.querySelector('[data-mac="arm64"]').href.endsWith('/v1.2.11/Tail-1.2.11-arm64.dmg')`))
+  assert(await run(`document.querySelector('[data-mac="x64"]').href.endsWith('/v1.2.10/Tail-1.2.10-x64.dmg')`))
   assert(await run(`(()=>{
    const box=document.querySelector('#downloads').getBoundingClientRect()
    return Math.abs(box.left+box.right-innerWidth)<2 && Math.abs(box.top+box.bottom-innerHeight)<2

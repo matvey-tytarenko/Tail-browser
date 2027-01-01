@@ -66,7 +66,13 @@ fetch('/api/latest',{signal:AbortSignal.timeout(9000)})
    linux.href=`https://github.com/matvey-tytarenko/Tail-browser/releases/download/v${release.version}/${image}`
    document.getElementById('linuxCommand').textContent='APPIMAGE_EXTRACT_AND_RUN=1 ./'+image
   }
-  for(const link of document.querySelectorAll('a[download]:not(#linuxDownload)')){
+  for(const link of document.querySelectorAll('a[data-mac]')){
+   const file=`Tail-${release.version}-${link.dataset.mac}.dmg`
+   if(!release.files.includes(file))continue
+   link.download=file
+   link.href=`https://github.com/matvey-tytarenko/Tail-browser/releases/download/v${release.version}/${file}`
+  }
+  for(const link of document.querySelectorAll('a[download]:not(#linuxDownload):not([data-mac])')){
    if(!release.files.includes(link.download)){
     link.removeAttribute('download')
     link.href='https://github.com/matvey-tytarenko/Tail-browser/releases/latest'

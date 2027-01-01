@@ -2,7 +2,7 @@
 
 # 🦊 Tail
 
-**Браузер на Chromium для Windows и Arch Linux с двумя настроениями и быстрым запуском любимых сайтов.**
+**Браузер на Chromium для Windows, Arch Linux и macOS с двумя настроениями и быстрым запуском любимых сайтов.**
 
 [**Скачать для Windows x64**](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe) · [**Скачать для Linux x86_64**](https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x86_64.AppImage) · [Все версии](https://github.com/matvey-tytarenko/Tail-browser/releases) · [Сообщить об ошибке](https://github.com/matvey-tytarenko/Tail-browser/issues)
 
@@ -123,6 +123,17 @@ npm start
 При первом запуске npm может скачать Electron. Архив **Source code** на GitHub содержит только исходники. Для запуска без npm выбирай **Tail-Windows-x64.zip**.
 
 Для сборки установщика Windows x64 после `npm ci` выполни `npx --yes electron-builder@26.18.0 --win nsis --x64 --config electron-builder.json --publish never`. Оформление мастера находится в папке `installer`.
+
+## macOS 13 и новее
+
+В меню Apple → «Об этом Mac» посмотри название чипа или процессора.
+
+- [Tail для Apple Silicon (M-серия)](https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-arm64.dmg)
+- [Tail для Intel](https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x64.dmg)
+
+Открой DMG и перетащи Tail в «Программы». Тестовые сборки подписаны локально (ad hoc), без Developer ID и нотариального заверения Apple. macOS может заблокировать запуск. Обновления устанавливаются вручную.
+
+Для сборки на Mac выполни `npm ci`, затем `npm run build:mac`. Архитектуру определяет Node.js. Команда `node tests/mac-launch.cjs` проверяет архитектуру и загрузку локальной страницы из собранного приложения. Запускай тест с закрытым Tail. В GitHub Actions обе архитектуры собираются вручную через «Tail macOS» → «Run workflow» из main. Готовые DMG сохраняются как артефакты.
 
 ## Arch Linux x86_64
 
