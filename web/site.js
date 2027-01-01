@@ -53,19 +53,22 @@ frame.addEventListener('pointermove',event=>{
 })
 frame.onpointerleave=()=>frame.style.transform=''
 reduced.onchange=()=>{frame.style.transform='';transition?.cancel()}
+fetch('/api/latest?platform=linux',{signal:AbortSignal.timeout(9000)})
+ .then(response=>response.ok?response.json():null)
+ .then(release=>{
+  if(!release||!/^\d+\.\d+\.\d+$/.test(release.version))return
+  const {version,tag,file}=release
+  if(!['v'+version,'linux-'+version].includes(tag)||file!==`Tail-${version}-x86_64.AppImage`)return
+  const linux=document.getElementById('linuxDownload')
+  linux.download=file
+  linux.href=`https://github.com/matvey-tytarenko/Tail-browser/releases/download/${tag}/${file}`
+  linux.querySelector('small').textContent=`x86_64 · AppImage · ${version}`
+  document.getElementById('linuxCommand').textContent='APPIMAGE_EXTRACT_AND_RUN=1 ./'+file
+ }).catch(()=>{})
 fetch('/api/latest',{signal:AbortSignal.timeout(9000)})
  .then(response=>response.ok?response.json():null)
  .then(release=>{
   if(!release||!/^\d+\.\d+\.\d+$/.test(release.version))return
-  document.getElementById('releaseVersion').textContent=release.version
-  const image=`Tail-${release.version}-x86_64.AppImage`
-  // Keep the last published Linux build when the latest release is Windows-only.
-  const linux=document.getElementById('linuxDownload')
-  if(release.files.includes(image)){
-   linux.download=image
-   linux.href=`https://github.com/matvey-tytarenko/Tail-browser/releases/download/v${release.version}/${image}`
-   document.getElementById('linuxCommand').textContent='APPIMAGE_EXTRACT_AND_RUN=1 ./'+image
-  }
   for(const link of document.querySelectorAll('a[data-mac]')){
    const file=`Tail-${release.version}-${link.dataset.mac}.dmg`
    if(!release.files.includes(file))continue

@@ -25,7 +25,7 @@
 <main>
 <section class="hero wrap" id="download">
 <div class="copy">
-<div class="eyebrow"><i></i> TAIL <span id="releaseVersion"></span>　 /　 WINDOWS · LINUX · macOS</div>
+<div class="eyebrow"><i></i> TAIL　 /　 WINDOWS · LINUX · macOS</div>
 <h1>Твой браузер.<br><em>Твой стиль.</em></h1>
 <p>Tail — браузер на Chromium с открытым кодом. Настрой каждый цвет, усыпи лишние вкладки и запускай любимые сайты с рабочего стола.</p>
 <div class="actions">
@@ -68,7 +68,7 @@
 <section class="wrap block" id="install">
 <h2>Установка и обновления</h2>
 <details open><summary>Как установить Tail на Windows 10 или 11?</summary><p>Скачай Tail-Setup-x64.exe и открой установщик. У него нет цифровой подписи издателя, поэтому Windows может показать предупреждение. Проверь контрольную сумму в <a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest">релизе на GitHub</a>. Для версии ZIP распакуй весь архив и запусти Start-Tail.bat. Node.js отдельно устанавливать не нужно. Если потерял файл запуска, <a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Start-Tail.bat" download="Start-Tail.bat">скачай батник</a> и положи его рядом с main.js в распакованную папку Tail.</p></details>
-<details open><summary>Как запустить Tail на Linux x86_64?</summary><p>Скачай AppImage и перемести его в папку, где будешь хранить браузер. В свойствах файла разреши запуск как программы и открой его двойным щелчком. Если FUSE недоступен, открой терминал в этой папке и выполни <code id="linuxCommand">APPIMAGE_EXTRACT_AND_RUN=1 ./Tail-1.2.10-x86_64.AppImage</code>. Сборка проверена на Arch Linux.</p></details>
+<details open><summary>Как запустить Tail на Linux x86_64?</summary><p>Скачай AppImage и перемести его в папку, где будешь хранить браузер. В свойствах файла разреши запуск как программы и открой его двойным щелчком. Если FUSE недоступен, открой терминал в этой папке и выполни <code id="linuxCommand">APPIMAGE_EXTRACT_AND_RUN=1 ./Tail-1.2.11-x86_64.AppImage</code>. Сборка проверена на Arch Linux.</p></details>
 <details open><summary>Как установить Tail на Mac?</summary><p>Открой меню  → «Об этом Mac». Для чипов Apple M выбирай Apple Silicon, для процессоров Intel — Intel. Открой DMG и перетащи Tail в «Программы». Требуется macOS 13 или новее.</p><p>Это тестовые сборки с локальной подписью. У них нет подписи Developer ID и нотариального заверения Apple. macOS может заблокировать запуск. <a href="https://support.apple.com/ru-ru/102445">О проверке приложений в macOS</a>.</p></details>
 <details><summary>Как установить расширение?</summary><p>Открой ☰ → Расширения → Открыть Chrome Web Store. На странице расширения нажми «Установить в Tail» и проверь права. Tail поддерживает часть расширений Manifest V3 до 64 МБ.</p></details>
 <details><summary>Как обновлять браузер?</summary><p>С версии 1.2.0 в установленном через EXE браузере нажми «Доступно обновление» → «Обновить». Tail проверит загрузку и перезапустится с твоими вкладками и настройками. Сначала сохрани текст в формах. На Mac скачай новый DMG и замени Tail в «Программах». На Linux закрой Tail и замени AppImage новой версией. Для перехода с 1.1.0 и обновления ZIP скачай новую версию вручную.</p></details>
@@ -78,7 +78,7 @@
 <div class="sheetHead"><h2 id="downloadTitle">Выбери систему</h2><button id="closeDownloads" aria-label="Закрыть">×</button></div>
 <ul>
 <li><a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe" download="Tail-Setup-x64.exe"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#windows"/></svg><span>Windows<small>10 и 11 · x64 · Установщик EXE</small></span></a></li>
-<li><a id="linuxDownload" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x86_64.AppImage" download="Tail-1.2.10-x86_64.AppImage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span>Linux<small>x86_64 · AppImage</small></span></a></li>
+<li><a id="linuxDownload" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/linux-1.2.11/Tail-1.2.11-x86_64.AppImage" download="Tail-1.2.11-x86_64.AppImage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7"/></svg><span>Linux<small>x86_64 · AppImage · 1.2.11</small></span></a></li>
 <li><a data-mac="arm64" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-arm64.dmg" download="Tail-1.2.10-arm64.dmg"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M12 17v4M7 21h10"/></svg><span>macOS · Apple Silicon<small>macOS 13+ · DMG · Бета</small></span></a></li>
 <li><a data-mac="x64" href="https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x64.dmg" download="Tail-1.2.10-x64.dmg"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="3"/><path d="M12 17v4M7 21h10"/></svg><span>macOS · Intel<small>macOS 13+ · DMG · Бета</small></span></a></li>
 <li><a href="https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Windows-x64.zip" download="Tail-Windows-x64.zip"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v5H4zM5 9v11h14V9m-9 4h4"/></svg><span>Windows ZIP<small>x64 · Без установки</small></span></a></li>

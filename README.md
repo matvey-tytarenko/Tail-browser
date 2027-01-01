@@ -4,11 +4,15 @@
 
 **Браузер на Chromium для Windows, Arch Linux и macOS с двумя настроениями и быстрым запуском любимых сайтов.**
 
-[**Скачать для Windows x64**](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe) · [**Скачать для Linux x86_64**](https://github.com/matvey-tytarenko/Tail-browser/releases/download/v1.2.10/Tail-1.2.10-x86_64.AppImage) · [Все версии](https://github.com/matvey-tytarenko/Tail-browser/releases) · [Сообщить об ошибке](https://github.com/matvey-tytarenko/Tail-browser/issues)
+[**Скачать для Windows x64**](https://github.com/matvey-tytarenko/Tail-browser/releases/latest/download/Tail-Setup-x64.exe) · [**Скачать для Linux x86_64**](https://github.com/matvey-tytarenko/Tail-browser/releases/download/linux-1.2.11/Tail-1.2.11-x86_64.AppImage) · [Все версии](https://github.com/matvey-tytarenko/Tail-browser/releases) · [Сообщить об ошибке](https://github.com/matvey-tytarenko/Tail-browser/issues)
 
 ![Стартовая страница Tail в теме «Аниме» с сакурой, луной и горами](docs/anime.png)
 
 </div>
+
+## Tail 1.2.11 для Linux
+
+Отдельная проверка обновлений AppImage и [зашифрованные резервные копии профиля](docs/profile-sync.md). Для тестирования Google Диска нужен собственный OAuth-клиент. Для перехода с 1.2.10 скачай AppImage вручную. Сборки Windows и macOS остаются на 1.2.10.
 
 ## Что нового в Tail 1.2.10
 
