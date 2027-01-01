@@ -1,6 +1,11 @@
 name: Tail macOS
 on:
   workflow_dispatch:
+    inputs:
+      cross_arm:
+        description: Build Apple Silicon on an Intel Mac (architecture and DMG checks only)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -9,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-latest, macos-15-intel]
+        runner: ${{ fromJSON(inputs.cross_arm && '["macos-15-intel"]' || '["macos-latest","macos-15-intel"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -21,7 +26,10 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm run build:mac
+        env:
+          TAIL_MAC_ARCH: ${{ inputs.cross_arm && 'arm64' || '' }}
       - run: node tests/mac-launch.cjs
+        if: ${{ !inputs.cross_arm }}
       - uses: actions/upload-artifact@v4
         with:
           name: tail-${{ matrix.runner }}
