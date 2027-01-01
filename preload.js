@@ -1,5 +1,6 @@
 const {contextBridge,ipcRenderer}=require('electron')
 contextBridge.exposeInMainWorld('tail',{
+ mac:process.platform==='darwin',
  linux:process.platform==='linux',
  tools:(...args)=>ipcRenderer.invoke('tools',...args),
  translating:fn=>ipcRenderer.on('translating',(_,p)=>fn(p)),

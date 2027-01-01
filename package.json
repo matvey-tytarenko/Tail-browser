@@ -8,7 +8,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build:linux": "npx --yes electron-builder@26.18.0 --linux AppImage --x64 --config electron-builder.linux.cjs --publish never"
+    "build:linux": "npx --yes electron-builder@26.18.0 --linux AppImage --x64 --config electron-builder.linux.cjs --publish never",
+    "build:mac": "bash installer/build-mac.sh"
   },
   "devDependencies": {
     "electron": "^45.7.0"

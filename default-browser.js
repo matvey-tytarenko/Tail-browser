@@ -25,6 +25,7 @@ function registration(executable,project){
  ]
 }
 async function status(){
+ if(process.platform==='darwin')return ['http','https'].every(p=>app.isDefaultProtocolClient(p))?'default':'other'
  if(process.platform==='linux'){
   try{
    const {stdout}=await exec('xdg-settings',['get','default-web-browser'],{timeout:5000})
@@ -44,6 +45,7 @@ async function status(){
  }catch{return 'unknown'}
 }
 async function openSettings(){
+ if(process.platform==='darwin')return app.setAsDefaultProtocolClient('http')?'opened':'error'
  if(process.platform==='linux'){
   try{
    const desktop=require('./linux-desktop').register()

@@ -105,8 +105,9 @@ function open(){
  }
  ui.ipc.on('private-command',(e,op,value)=>{if(e.senderFrame===ui.mainFrame)command(op,value)})
  const keys={new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',private:'Ctrl+Shift+N',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right',reload:'Ctrl+R'}
- win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
- win.setMenuBarVisibility(false)
+ if(process.platform==='darwin')require('./mac-menu').register(win,keys,command)
+ else win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
+ if(process.platform!=='darwin')win.setMenuBarVisibility(false)
  win.on('resize',layout)
  win.on('closed',()=>{
   closing=true

@@ -1,0 +1,30 @@
+name: Tail macOS
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build:mac
+      - run: node tests/mac-launch.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tail-${{ matrix.runner }}
+          path: dist/macos/*.dmg
+          compression-level: 0
+          if-no-files-found: error

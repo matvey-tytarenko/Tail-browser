@@ -33,7 +33,7 @@ function showStep(number){
  $('skip').hidden=step===2
  $('decline').hidden=step!==2||isDefault
  $('decline').textContent=waiting?'Закончить':'Нет, спасибо'
- $('nextStep').textContent=step<2?'Далее →':isDefault?'Готово':waiting?'Открыть ещё раз':tail.linux?'Да, выбрать Tail':'Да, открыть Windows'
+ $('nextStep').textContent=step<2?'Далее →':isDefault?'Готово':waiting?'Открыть ещё раз':(tail.linux||tail.mac)?'Да, выбрать Tail':'Да, открыть Windows'
  $('nextStep').disabled=busy
  dialog.scrollTop=0
  animateUI(steps[step],[{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'none'}])
@@ -61,11 +61,12 @@ const messages={
  opened:'В Windows нажми «Задать по умолчанию» для Tail.',
  error:'Не удалось открыть настройки. Проверь раздел «Приложения по умолчанию» в Windows.'
 }
-if(tail.linux){
+if(tail.linux||tail.mac){
  $('defaultHelp').textContent='Разрешить Tail открывать веб-ссылки по умолчанию?'
  $('chooseDefault').textContent='Сделать браузером по умолчанию'
  messages.unknown=messages.error='Проверь выбор браузера в системных настройках.'
 }
+if(tail.mac)messages.opened='Подтверди выбор Tail в macOS.'
 let request=0
 async function browserDefault(choose=false){
  const id=++request

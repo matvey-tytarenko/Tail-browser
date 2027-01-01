@@ -1,7 +1,7 @@
 const {dialog}=require('electron')
 const {extname}=require('node:path')
 const controls=/[\u0000-\u001f\u007f\u061c\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/
-const executable=new Set('appimage run elf deb rpm exe msi msp mst com scr pif cpl dll sys drv ocx appx appxbundle msix msixbundle appinstaller application reg inf jar hta chm gadget xll'.split(' '))
+const executable=new Set('dmg pkg mpkg app command appimage run elf deb rpm exe msi msp mst com scr pif cpl dll sys drv ocx appx appxbundle msix msixbundle appinstaller application reg inf jar hta chm gadget xll'.split(' '))
 const scripts=new Set('bat cmd ps1 ps1xml psm1 psd1 vbs vbe js jse wsf wsh wsc sct sh py pyw'.split(' '))
 const shortcuts=new Set(['desktop','lnk','url','scf','website','search-ms','library-ms'])
 const macros=new Set(['docm','dotm','xlsm','xlam','xltm','pptm','ppam'])

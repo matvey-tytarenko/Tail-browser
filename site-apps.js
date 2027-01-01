@@ -2,7 +2,9 @@ const {app,BrowserWindow,dialog,shell,Menu,nativeImage}=require('electron')
 const fs=require('fs'),path=require('path'),crypto=require('crypto')
 const shield=require('./shield')
 const linux=process.platform==='linux'
-const iconExt=linux?'.png':'.ico'
+const mac=process.platform==='darwin'
+const macLink=id=>'<plist version="1.0"><dict><key>URL</key><string>tail-site://open/'+id+'</string></dict></plist>'
+const iconExt=linux||mac?'.png':'.ico'
 const desktopEntry=a=>require('./linux-desktop').entry(a.name,file(a.id,iconExt),'--tail-site='+a.id)
 const folder=()=>path.join(app.getPath('userData'),'site-apps')
 const file=(id,ext)=>path.join(folder(),id+ext)
@@ -27,6 +29,7 @@ function list(){
  })
 }
 function shortcut(a){
+ if(mac)return path.join(app.getPath('desktop'),(a.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Tail')+'-'+a.id.slice(0,6)+'.webloc')
  if(linux)return path.join(app.getPath('desktop'),'tail-'+a.id+'.desktop')
  const label=a.name.replace(/[^\p{L}\p{N} ._-]/gu,'').slice(0,48).trim()||'Сайт'
  return path.join(app.getPath('desktop'),label+' (Tail '+a.id.slice(0,6)+').lnk')
@@ -34,6 +37,7 @@ function shortcut(a){
 const args=id=>(app.isPackaged?'':'"'+app.getAppPath()+'" ')+'--tail-site='+id
 function owned(a){
  try{
+  if(mac)return fs.readFileSync(shortcut(a),'utf8')===macLink(a.id)
   if(linux)return fs.readFileSync(shortcut(a),"utf8")===desktopEntry(a)
   const link=shell.readShortcutLink(shortcut(a))
   return link.args===args(a.id)&&link.target.toLowerCase()===process.execPath.toLowerCase()
@@ -44,7 +48,7 @@ function saveIcon(id,data){
  const image=nativeImage.createFromDataURL(data)
  if(image.isEmpty())throw Error('Значок не загрузился')
  const png=image.resize({width:128,height:128}).toPNG()
- if(linux)return fs.writeFileSync(file(id,iconExt),png)
+ if(linux||mac)return fs.writeFileSync(file(id,iconExt),png)
  const header=Buffer.from([0,0,1,0,1,0,128,128,0,0,1,0,32,0,0,0,0,0,22,0,0,0])
  header.writeUInt32LE(png.length,14)
  fs.writeFileSync(file(id,'.ico'),Buffer.concat([header,png]))
@@ -58,10 +62,10 @@ function install(url,name,icon){
  if(fs.existsSync(shortcut(a))&&!owned(a))throw Error('Имя ярлыка уже занято')
  saveIcon(id,icon)
  fs.writeFileSync(file(id,'.json'),JSON.stringify(a))
- if(linux){
+ if(linux||mac){
   fs.mkdirSync(app.getPath('desktop'),{recursive:true})
   if(owned(a))fs.unlinkSync(shortcut(a))
-  fs.writeFileSync(shortcut(a),desktopEntry(a),{mode:0o755,flag:'wx'})
+  fs.writeFileSync(shortcut(a),mac?macLink(id):desktopEntry(a),{mode:mac?0o644:0o755,flag:'wx'})
  }else if(!shell.writeShortcutLink(shortcut(a),'create',{target:process.execPath,args:args(id),cwd:app.getAppPath(),icon:file(id,'.ico'),iconIndex:0,description:a.name,appUserModelId:'Tail.Site.'+id}))throw Error('Ярлык не создан. Проверьте доступ к рабочему столу.')
  return a
 }
@@ -77,7 +81,7 @@ function open(a,browse){
  windows.set(a.id,w)
  w.on('closed',()=>windows.delete(a.id))
  if(process.platform==='win32')w.setAppDetails({appId:'Tail.Site.'+a.id})
- w.setMenu(null)
+ if(!mac)w.setMenu(null)
  const page=w.webContents
  w.on('page-title-updated',e=>e.preventDefault())
  function external(e,url){
@@ -98,7 +102,7 @@ function open(a,browse){
  page.on('before-input-event',(e,k)=>{
   if(k.type!=='keyDown')return
   const key=k.key.toLowerCase()
-  const fn=k.alt?{arrowleft:back,arrowright:forward}[key]:k.control?{r:()=>page.reload(),w:()=>w.close(),l:()=>browse(page.getURL())}[key]:key==='f5'?()=>page.reload():null
+  const fn=k.alt?{arrowleft:back,arrowright:forward}[key]:(mac?k.meta:k.control)?{r:()=>page.reload(),w:()=>w.close(),l:()=>browse(page.getURL())}[key]:key==='f5'?()=>page.reload():null
   if(typeof fn==='function'){e.preventDefault();fn()}
  })
  page.on('context-menu',(_,p)=>{

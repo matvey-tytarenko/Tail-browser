@@ -18,7 +18,7 @@ function launchTarget(argv){
  const split=argv.lastIndexOf('--')
  if(split<0||argv.length!==split+2)return
  const target=argv[split+1]
- if(process.platform==='linux'){
+ if(process.platform==='linux'||process.platform==='darwin'){
   if(path.isAbsolute(target)&&/\.html?$/i.test(target))return require('node:url').pathToFileURL(target).href
   const local=URL.parse(target)
   if(local?.protocol==='file:'&&!local.host&&/\.html?$/i.test(local.pathname))return local.href
@@ -411,8 +411,9 @@ function browse(url,fromWindows=false){
  win=new BrowserWindow({icon:process.platform==='linux'?path.join(__dirname,'installer/fox.png'):undefined,frame:false,width:1320,height:850,minWidth:760,minHeight:550,backgroundColor:'#100f1e',title:'Tail',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true}})
  for(const event of ['maximize','unmaximize'])win.on(event,()=>win.webContents.send('maximized',win.isMaximized()))
  const keys={private:'Ctrl+Shift+N',fillLogin:'Ctrl+Shift+L',foxSurprise:'Ctrl+Shift+F',history:'Ctrl+H',downloads:'Ctrl+J',new:'Ctrl+T',close:'Ctrl+W',address:'Ctrl+L',reload:'Ctrl+R',next:'Ctrl+Tab',back:'Alt+Left',forward:'Alt+Right'}
- win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
- win.setMenuBarVisibility(false)
+ if(process.platform==='darwin')require('./mac-menu').register(win,keys,command)
+ else win.setMenu(Menu.buildFromTemplate([{label:'Tail',submenu:Object.entries(keys).map(([label,accelerator])=>({label,accelerator,click:()=>command(label)}))}]))
+ if(process.platform!=='darwin')win.setMenuBarVisibility(false)
  win.on('resize',layout)
  win.on('enter-full-screen',layout)
  win.on('leave-full-screen',()=>{leaveVideo();layout()})
@@ -467,7 +468,7 @@ ipcMain.handle('extensions',async(e,op,id)=>{
 })
 ipcMain.handle('updates',(e,action)=>{
  if(!trusted(e))return
- if(action==='install'&&process.platform==='linux')return updates.show()
+ if(action==='install'&&process.platform!=='win32')return updates.show()
  if(action==='install')return upgrade.install(updates.available(),win,tabs,()=>active)
  if(action==='open')return updates.show()
  if(action==='check')return updates.check()
@@ -515,12 +516,33 @@ function launch(argv){
 }
 if(!app.requestSingleInstanceLock())app.quit()
 else{
+ const pending=[]
+ let initialized=false
+ if(process.platform==='darwin'){
+  function receive(action){
+   if(initialized)action()
+   else pending.push(action)
+  }
+  app.on('open-url',(event,url)=>{
+   event.preventDefault()
+   const site=/^tail-site:\/\/open\/([a-f0-9]{24})$/.exec(url)
+   if(site)receive(()=>launch(['--tail-site='+site[1]]))
+   else if(safe(url)&&URL.parse(url))receive(()=>browse(url))
+  })
+  app.on('open-file',(event,file)=>{
+   event.preventDefault()
+   if(path.isAbsolute(file)&&/\.html?$/i.test(file))receive(()=>browse(require('node:url').pathToFileURL(file).href,true))
+  })
+  app.on('activate',()=>{if(initialized&&!BrowserWindow.getAllWindows().length)browse()})
+ }
  const ready=app.whenReady().then(async()=>{
   setupSession()
   await extensions.init().catch(e=>console.warn(e.message))
   Menu.setApplicationMenu(null)
-  launch(process.argv)
+  initialized=true
+  if(pending.length)pending.splice(0).forEach(action=>action())
+  else launch(process.argv)
  })
  app.on('second-instance',(_,argv)=>ready.then(()=>launch(argv)))
- app.on('window-all-closed',()=>app.quit())
+ app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()})
 }
