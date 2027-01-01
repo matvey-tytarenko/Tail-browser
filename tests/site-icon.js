@@ -31,7 +31,8 @@ app.once('browser-window-created',(_,win)=>{
    const shortcut=sites.shortcut(a)
    const linux=process.platform==='linux'
    if(linux)assert(fs.readFileSync(shortcut,'utf8').includes('--tail-site='+a.id))
-   const image=linux?nativeImage.createFromPath(path.join(dir,'site-apps',a.id+'.png')):
+   if(process.platform==='darwin')assert(fs.readFileSync(shortcut,'utf8').includes('tail-site://open/'+a.id))
+   const image=process.platform!=='win32'?nativeImage.createFromPath(path.join(dir,'site-apps',a.id+'.png')):
     nativeImage.createFromBuffer(fs.readFileSync(shell.readShortcutLink(shortcut).icon).subarray(22))
    assert.equal(image.getSize().width,128)
    assert.deepEqual([...image.toBitmap().subarray(0,4)],[0,0,255,255])

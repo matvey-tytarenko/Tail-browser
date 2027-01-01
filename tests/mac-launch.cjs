@@ -16,7 +16,7 @@ process.exitCode=1
 const timer=setTimeout(()=>{child?.kill();process.exit(1)},45000)
 server.listen(0,'127.0.0.1',()=>{
  const binary=path.resolve('dist/macos',process.arch==='arm64'?'mac-arm64':'mac','Tail.app/Contents/MacOS/Tail')
- execFileSync('lipo',['-verify_arch',process.arch==='arm64'?'arm64':'x86_64',binary])
+ execFileSync('lipo',[binary,'-verify_arch',process.arch==='arm64'?'arm64':'x86_64'])
  child=spawn(binary,['--user-data-dir='+mkdtempSync(path.join(tmpdir(),'tail-mac-')),'--','http://127.0.0.1:'+server.address().port+'/smoke'],{stdio:'inherit'})
  child.on('exit',()=>{clearTimeout(timer);server.close()})
 })
